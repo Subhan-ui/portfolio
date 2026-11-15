@@ -282,11 +282,16 @@ function Timeline() {
     const total = geo.index ? geo.index.count : 0;
     geo.setDrawRange(0, Math.floor(total * progress));
     pathMat.current.opacity = vis;
+    pathMat.current.visible = vis > 0.02;
 
     for (let r = 0; r < 4; r++) {
       const focus = clamp(1 - Math.abs(t - 7 - r));
       const g = labelGroups.current[r];
-      if (g) g.scale.setScalar(0.9 + focus * 0.15);
+      if (g) {
+        // Hide labels completely outside the experience chapter (fading alone can leave a ghost).
+        g.visible = vis > 0.02;
+        g.scale.setScalar(0.9 + focus * 0.15);
+      }
       const title = titles.current[r];
       if (title) {
         title.fillOpacity = vis * (0.45 + focus * 0.55);

@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { earlier, education, experience, layers, profile, projects } from "@/lib/content";
+import { education, experience, layers, profile, projects } from "@/lib/content";
 import { chapter, useStore, type Chapter } from "@/lib/store";
 import { T } from "@/lib/story";
 import Driver from "./Driver";
@@ -45,6 +45,39 @@ function Step({
 function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <div className={`panel rounded-[28px] p-6 sm:p-9 ${className}`}>{children}</div>;
 }
+
+/** Mini index shown on every step card: where you are in this chapter, and a shortcut to the other steps. */
+function StepIndex({ label, items, active }: { label: string; items: { id: string; name: string }[]; active: number }) {
+  return (
+    <nav aria-label={`${label} steps`} className="mb-5 border-b border-ink/10 pb-4">
+      <div className="flex items-center justify-between text-[13px] font-semibold text-ink/55">
+        <span>{label}</span>
+        <span className="tnum">
+          {active + 1} / {items.length}
+        </span>
+      </div>
+      <ol className="mt-2.5 flex flex-wrap gap-1.5">
+        {items.map((it, k) => (
+          <li key={it.id}>
+            <a
+              href={`#${it.id}`}
+              aria-current={k === active ? "step" : undefined}
+              className={`block rounded-full px-2.5 py-1 text-[13px] font-semibold transition-colors ${
+                k === active ? "bg-ink text-white" : k < active ? "bg-accent/10 text-accent hover:bg-accent/20" : "bg-ink/[0.05] text-ink/55 hover:text-ink"
+              }`}
+            >
+              {it.name}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+const layerSteps = layers.map((l) => ({ id: `layer-step-${l.id}`, name: l.name }));
+const roleSteps = experience.map((r, i) => ({ id: `role-step-${i}`, name: r.company.split(" ")[0] }));
+const projectSteps = projects.map((p) => ({ id: `project-step-${p.slug}`, name: p.name }));
 
 function Pills({ items, dark = false }: { items: string[]; dark?: boolean }) {
   return (
@@ -193,13 +226,11 @@ function Skills() {
         </Card>
       </Step>
       {layers.map((l, i) => (
-        <Step key={l.id} t={T.layer(i)} labelledBy={`layer-${l.id}`}>
+        <Step key={l.id} id={layerSteps[i].id} t={T.layer(i)} labelledBy={`layer-${l.id}`}>
           <Card>
-            <p className="flex items-center gap-2.5 text-[15px] font-semibold text-ink/60">
-              <span className="h-3.5 w-3.5 rounded-[4px] ring-1 ring-ink/15" style={{ background: SWATCH[i] }} aria-hidden="true" />
-              Layer {i + 1} of 4
-            </p>
-            <h3 id={`layer-${l.id}`} className="display-sm mt-3 text-4xl sm:text-5xl">
+            <StepIndex label="Skills, layer by layer" items={layerSteps} active={i} />
+            <h3 id={`layer-${l.id}`} className="display-sm flex items-center gap-3 text-4xl sm:text-5xl">
+              <span className="h-5 w-5 shrink-0 rounded-md ring-1 ring-ink/15" style={{ background: SWATCH[i] }} aria-hidden="true" />
               {l.name}
             </h3>
             <p className="mt-3 text-lg leading-relaxed text-ink/70">{l.line}</p>
@@ -228,8 +259,9 @@ function Experience() {
         </Card>
       </Step>
       {experience.map((r, i) => (
-        <Step key={r.company} t={T.role(i)} labelledBy={`role-${i}`}>
+        <Step key={r.company} id={roleSteps[i].id} t={T.role(i)} labelledBy={`role-${i}`}>
           <Card>
+            <StepIndex label="Experience, oldest to newest" items={roleSteps} active={i} />
             <p className="text-[15px] font-semibold text-accent">
               {r.start} – {r.end}
             </p>
@@ -269,8 +301,9 @@ function Work() {
         </Card>
       </Step>
       {projects.map((p, i) => (
-        <Step key={p.slug} t={T.project(i)} labelledBy={`project-${p.slug}`}>
+        <Step key={p.slug} id={projectSteps[i].id} t={T.project(i)} labelledBy={`project-${p.slug}`}>
           <Card>
+            <StepIndex label="Selected work" items={projectSteps} active={i} />
             <p className="text-[15px] font-semibold text-accent">{p.kind}</p>
             <h3 id={`project-${p.slug}`} className="display-sm mt-2 text-4xl sm:text-5xl">
               {p.name}
@@ -304,28 +337,6 @@ function Work() {
 function About() {
   return (
     <div id="about">
-      <section aria-labelledby="earlier-title" className="relative py-16">
-        <div className={wrap}>
-          <div className="max-w-[540px]">
-            <Card>
-              <h2 id="earlier-title" className="text-xl font-semibold">
-                Earlier projects, still live
-              </h2>
-              <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3">
-                {earlier.map((e) => (
-                  <li key={e.name}>
-                    <a href={e.href} target="_blank" rel="noreferrer" className="font-semibold text-accent underline decoration-accent/30 underline-offset-4 hover:decoration-accent">
-                      {e.name}
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                    <span className="block text-sm text-ink/60">{e.note}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          </div>
-        </div>
-      </section>
       <Step t={T.about} labelledBy="about-title">
         <Card>
           <div className="flex items-center gap-5">
@@ -359,16 +370,6 @@ function About() {
 }
 
 function Contact() {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.location.href = `mailto:${profile.email}`;
-    }
-  };
   return (
     <footer id="contact" data-t={T.contact} aria-labelledby="contact-title" className="relative flex min-h-[100svh] flex-col justify-end pb-6 lg:justify-center lg:pb-0">
       <div className={`${wrap} w-full`}>
@@ -384,12 +385,12 @@ function Contact() {
               <a href={`mailto:${profile.email}`} className="btn-primary">
                 Email me
               </a>
-              <button type="button" onClick={copy} className="btn-ghost" aria-live="polite">
-                {copied ? "Email copied" : "Copy email address"}
-              </button>
+              <a href={profile.cv} download className="btn-ghost">
+                Download CV
+              </a>
             </div>
-            <dl className="mt-8 grid grid-cols-1 gap-4 border-t border-ink/10 pt-6 sm:grid-cols-2">
-              <div className="sm:col-span-2">
+            <dl className="mt-8 grid grid-cols-1 gap-4 border-t border-ink/10 pt-6 sm:grid-cols-3">
+              <div className="sm:col-span-3">
                 <dt className="text-sm text-ink/55">Email</dt>
                 <dd>
                   <a href={`mailto:${profile.email}`} className="font-semibold hover:text-accent">
@@ -397,7 +398,7 @@ function Contact() {
                   </a>
                 </dd>
               </div>
-              <div>
+<div>
                 <dt className="text-sm text-ink/55">Phone</dt>
                 <dd>
                   <a href={profile.phoneHref} className="font-semibold hover:text-accent">

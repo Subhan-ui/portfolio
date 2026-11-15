@@ -174,10 +174,3 @@ export const projects: Project[] = [
     stack: [],
   },
 ];
-
-export const earlier = [
-  { name: "Promptopia", note: "Next.js, Google sign-in", href: "https://promptopia-seven-ecru.vercel.app/" },
-  { name: "Movies", note: "React, Redux", href: "https://movies-1908.web.app/" },
-  { name: "POS", note: "Food ordering", href: "https://pos-web-1908.web.app/" },
-  { name: "Burger Builder", note: "React", href: "https://burger-1908.web.app/" },
-];
