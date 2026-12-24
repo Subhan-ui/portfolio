@@ -1,0 +1,30 @@
+.real {
+  /* Always as tall as its longest text, so nothing below it moves. */
+  min-height: 48px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 9px;
+  background: var(--deep);
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.real b {
+  margin-right: 8px;
+  color: #fff;
+  font-weight: 640;
+}
+@container (max-width: 700px) {
+  .real {
+    height: 102px;
+    line-height: 1.45;
+  }
+  .real b {
+    display: block;
+  }
+}
+@container (min-width: 701px) and (max-width: 1000px) {
+  .real {
+    height: 72px;
+  }
+}

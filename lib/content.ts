@@ -1,176 +1,172 @@
-// Everything the site says lives here. Edit this file to update the portfolio.
+// The words on the site. Edit this file to update the portfolio.
+// The text inside the two playgrounds is in lib/design/content.ts and lib/town/content.ts.
 
 export const profile = {
   name: "Subhan Shoukat",
   role: "Full Stack Developer",
-  location: "Faisalabad, Pakistan",
   email: "subhanshoukat1908@gmail.com",
   phone: "+92 316 8641908",
   phoneHref: "tel:+923168641908",
-  linkedin: "https://www.linkedin.com/in/subhan-shoukat-725aa0218/",
+  linkedin: "https://www.linkedin.com/in/subhan-shoukat-725aa0218",
   github: "https://github.com/Subhan-ui",
   cv: "/Subhan-Shoukat-CV.pdf",
-  site: "https://subhan-portfolio-1908.web.app",
-  photo: "/subhan.jpg",
+  /** The address on Vercel, which sets this name while it builds the site. */
+  site: `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "subhan-portfolio-1908.web.app"}`,
+  description:
+    "Subhan Shoukat, full stack developer (Next.js, Node.js, AWS) with 3 years of experience across order management, live streaming, facial analysis, emissions tracking and AI tools.",
 };
 
-/** The four layers of the 3D stack. Each one is a group of skills. Order: top of the stack first. */
-export type Layer = {
-  id: string;
-  name: string;
-  line: string;
-  skills: string[];
-  /** Short labels printed on the 3D tiles (max 8). */
-  tiles: string[];
+export const hero = {
+  who: "Full stack developer: Next.js, Node.js, AWS",
+  title: "I design and build systems, from screen to server.",
+  lead: "Over 3 years, I’ve worked on",
+  fields: ["order management", "live streaming", "facial analysis", "emissions tracking", "AI tools"],
 };
 
-export const layers: Layer[] = [
-  {
-    id: "interface",
-    name: "Interface",
-    line: "Web and mobile front ends that are quick, accessible and easy to use.",
-    skills: ["React", "Next.js", "TypeScript", "JavaScript (ES6+)", "Redux Toolkit", "Context API", "Tailwind CSS", "HTML5 & CSS3", "React Native"],
-    tiles: ["React", "Next.js", "TypeScript", "JavaScript", "Redux", "Tailwind", "React Native", "HTML & CSS"],
-  },
-  {
-    id: "services",
-    name: "Services",
-    line: "Secure APIs and back-end logic that are simple to extend and integrate.",
-    skills: ["Node.js", "Express", "GraphQL", "REST API design", "JWT authentication", "Prisma", "Webhooks"],
-    tiles: ["Node.js", "Express", "GraphQL", "REST", "JWT Auth", "Prisma", "Webhooks"],
-  },
-  {
-    id: "data",
-    name: "Data",
-    line: "Data models and queries designed to grow with the product.",
-    skills: ["MongoDB", "Mongoose", "PostgreSQL", "Firebase", "Schema design", "Query optimisation"],
-    tiles: ["MongoDB", "Mongoose", "PostgreSQL", "Firebase", "Schemas", "Queries"],
-  },
-  {
-    id: "delivery",
-    name: "Delivery",
-    line: "Shipping safely and keeping it running: cloud, pipelines, tests and teamwork.",
-    skills: ["AWS", "Vercel", "Docker", "CI/CD pipelines", "Git & GitHub", "Jest & unit testing", "Code review", "Agile / Scrum", "Mentoring"],
-    tiles: ["AWS", "Vercel", "Docker", "CI/CD", "GitHub", "Jest", "Agile", "Mentoring"],
-  },
+export const results: [figure: string, meaning: string][] = [
+  ["Half a million+", "orders a month run through architecture I designed."],
+  ["30–40% faster", "API responses, from new MongoDB indexes and rewritten queries."],
+  ["700+ users", "across 40+ brands rely on services I architect and build."],
 ];
 
-export type Role = {
-  title: string;
+export type Project = {
+  name: string;
+  about: string;
+  part: string;
+  tech: string;
+  link?: { href: string; label: string };
+};
+
+export const projects = {
+  streamverse: {
+    name: "StreamVerse",
+    about: "A mobile app for streamers who broadcast to several platforms at once.",
+    part: "I built the entire back end, which sends one live video to several platforms at once.",
+    tech: "React Native, Node.js, Express",
+  },
+  skinsync: {
+    name: "SkinSync",
+    about: "A mobile app that analyzes a photo of the user’s face and presents the results.",
+    part: "I built the entire back end: logins, photo uploads, facial analysis and in-app purchases (IAP) through Apple and Google.",
+    tech: "React Native, Node.js, Express",
+  },
+  inmind: {
+    name: "InMind",
+    about: "One dashboard for orders, stock, courier bookings and returns.",
+    part: "I designed and built its order and inventory system.",
+    tech: "Next.js, Node.js, Express, MongoDB, Redis, AWS SQS, Shopify APIs",
+    link: { href: "https://inmind.work", label: "Visit InMind" },
+  },
+  khazra: {
+    name: "Khazra.ai",
+    about: "An emissions platform used by a government organization to track its emissions.",
+    part: "I worked mainly on the front end.",
+    tech: "Next.js, Node.js, Express",
+  },
+  loza: {
+    name: "Loza",
+    about: "An AI web application where users create and run their own custom tools.",
+    part: "I worked mainly on the front end.",
+    tech: "Next.js, NestJS",
+  },
+} satisfies Record<string, Project>;
+
+export type Job = {
+  /** The name on the step. */
+  short: string;
   company: string;
-  where: string;
-  start: string;
-  end: string;
+  role: string;
+  when: string;
+  summary: string;
+  figures?: [figure: string, meaning: string][];
   points: string[];
 };
 
-/** Oldest first: the 3D timeline climbs as you scroll. */
-export const experience: Role[] = [
+/** Newest first. The page draws them as steps that climb to the first one here. */
+export const jobs: Job[] = [
   {
-    title: "MERN Stack Instructor",
-    company: "Birdview Logic",
-    where: "Faisalabad",
-    start: "Feb 2024",
-    end: "May 2024",
-    points: ["Taught MERN stack development to vocational students and mentored them one-to-one to prepare them for professional roles."],
-  },
-  {
-    title: "MERN / Next.js Developer",
-    company: "TechloSet Solutions",
-    where: "Faisalabad",
-    start: "Jun 2024",
-    end: "Nov 2024",
-    points: [
-      "Built and shipped full-stack web apps with Next.js, Node.js, GraphQL, Prisma, MongoDB and PostgreSQL.",
-      "Refactored the application architecture to cut page load times and improve the user experience.",
-      "Wrote unit tests with Jest to catch regressions early.",
-    ],
-  },
-  {
-    title: "MERN / Next.js Developer",
-    company: "Saynt Technologies",
-    where: "Remote, part-time",
-    start: "Dec 2024",
-    end: "Jul 2026",
-    points: [
-      "Led development of 5 Next.js applications in TypeScript and defined architecture patterns the team adopted.",
-      "Designed and shipped AI-powered features by integrating third-party APIs and model outputs into interactive interfaces.",
-      "Deployed and maintained apps on Vercel with CI/CD pipelines that catch regressions before production.",
-      "Mentored 3–4 interns through code reviews and pairing sessions.",
-    ],
-  },
-  {
-    title: "Software Engineer (MERN / Next.js)",
+    short: "MilestoneZero",
     company: "MilestoneZero Technologies",
-    where: "Faisalabad",
-    start: "Jan 2025",
-    end: "Present",
-    points: [
-      "Architect and build back-end services in Node.js, Express and MongoDB for client apps and 2 flagship products, serving 700+ users across 20+ brands.",
-      "Profile and optimise MongoDB queries and API endpoints across client apps and products.",
-      "Implement secure authentication and authorisation with JWT and custom middleware.",
-      "Containerise services with Docker and deploy to AWS, so releases are repeatable.",
-      "Deliver production-ready features every sprint, working with design and product from requirements to release.",
+    role: "Software Engineer (MERN / Next.js)",
+    when: "Jan 2025 – Present",
+    summary: "I designed and built the order and inventory system behind 56+ stores.",
+    figures: [
+      ["56+", "Shopify stores"],
+      ["16", "courier platforms"],
+      ["30–40%", "faster API responses"],
     ],
+    points: [
+      "Automatic order confirmation and courier booking",
+      "Accurate stock with MongoDB change streams",
+      "Role-based access, JWT logins and encrypted keys",
+      "Unit tests, Docker and AWS",
+    ],
+  },
+  {
+    short: "Saynt",
+    company: "Saynt Technologies",
+    role: "MERN / Next.js Developer, part-time and remote",
+    when: "Dec 2024 – Jul 2026",
+    summary: "I led Next.js development and set the patterns the team adopted.",
+    points: [
+      "AI features built on third-party APIs and models",
+      "CI/CD to Vercel that catches regressions",
+      "Mentored 3–4 interns through code review",
+    ],
+  },
+  {
+    short: "TechloSet",
+    company: "TechloSet Solutions",
+    role: "MERN / Next.js Developer",
+    when: "Jun 2024 – Nov 2024",
+    summary: "I built a GraphQL back end, along with web and mobile apps.",
+    points: ["PostgreSQL with Prisma", "Next.js and React Native apps", "Shorter page load times", "Unit tests in Jest"],
+  },
+  {
+    short: "Birdview Logic",
+    company: "Birdview Logic",
+    role: "MERN Stack Instructor",
+    when: "Feb 2024 – May 2024",
+    summary: "I taught MERN development to vocational students.",
+    points: ["One-to-one mentoring for developer jobs"],
+  },
+  {
+    short: "Internships",
+    company: "Decabyte and others",
+    role: "Web development internships, some remote",
+    when: "Before Feb 2024",
+    summary: "I started with web development internships.",
+    points: ["Decabyte and others", "Some remote"],
   },
 ];
 
 export const education = {
   degree: "BS Software Engineering",
-  school: "University of Agriculture, Faisalabad",
-  years: "2020 – 2024",
+  rest: "University of Agriculture, Faisalabad, 2020 – 2024",
 };
 
-export type Project = {
-  slug: "inmind" | "khazra" | "loza" | "skinsync" | "streamverse";
-  name: string;
-  kind: string;
-  summary: string;
-  stack: string[];
-  facts?: { value: string; label: string }[];
-};
+/** One row for each layer of a product. Every tool needs a drawing in public/skills.svg. */
+export const skills = [
+  {
+    layer: "Frontend",
+    about: "What people use",
+    tools: ["Next.js", "React", "React Native", "TypeScript", "JavaScript", "Redux Toolkit", "Tailwind CSS", "HTML5", "CSS3"],
+  },
+  {
+    layer: "Backend",
+    about: "Where the rules run",
+    tools: ["Node.js", "Express", "NestJS", "GraphQL", "Prisma", "REST API design", "JWT authentication", "Webhooks", "Jest"],
+  },
+  { layer: "Databases", about: "Where data is kept", tools: ["MongoDB", "Redis", "PostgreSQL", "Firebase"] },
+  {
+    layer: "Cloud",
+    about: "How it ships and runs",
+    tools: ["AWS", "AWS SQS", "Docker", "Vercel", "CI/CD", "Git", "GitHub", "Grafana Loki"],
+  },
+  { layer: "AI", about: "What makes it smarter", tools: ["Claude API", "OpenAI API", "Claude Code", "Cursor"] },
+] as const;
 
-export const projects: Project[] = [
-  {
-    slug: "inmind",
-    name: "InMind",
-    kind: "Order management system",
-    summary:
-      "One dashboard that connects 30+ Shopify stores with 14 courier platforms through APIs and webhooks, processing millions of orders every month.",
-    stack: ["MongoDB", "Express", "React", "Node.js", "Shopify APIs", "Webhooks", "AWS"],
-    facts: [
-      { value: "30+", label: "Shopify stores" },
-      { value: "14", label: "courier platforms" },
-      { value: "Millions", label: "of orders a month" },
-    ],
-  },
-  {
-    slug: "khazra",
-    name: "Khazra.ai",
-    kind: "Emissions platform",
-    summary:
-      "Emissions management and monitoring platform used by a government organisation to track and report emissions across its departments.",
-    stack: [],
-  },
-  {
-    slug: "loza",
-    name: "Loza",
-    kind: "AI web application",
-    summary: "An AI-driven web app where users create their own custom tools and run them, all within a single platform.",
-    stack: [],
-  },
-  {
-    slug: "skinsync",
-    name: "SkinSync",
-    kind: "Mobile app",
-    summary: "A mobile app that performs facial analysis and presents the results through a clear, intuitive interface.",
-    stack: ["React Native"],
-  },
-  {
-    slug: "streamverse",
-    name: "StreamVerse",
-    kind: "Mobile app",
-    summary: "A mobile app for streaming content to several platforms at the same time from a single interface.",
-    stack: [],
-  },
-];
+export const contact = {
+  title: "Let’s build the system your business will depend on.",
+  text: "Half a million+ orders a month already run on architecture I designed. I’m open to full stack and back-end roles, and email is the best way to reach me.",
+};

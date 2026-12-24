@@ -1,22 +1,24 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
+    "target": "ES2023",
     "lib": [
       "dom",
       "dom.iterable",
       "esnext"
     ],
-    "allowJs": false,
-    "skipLibCheck": true,
     "strict": true,
+    "noUncheckedSideEffectImports": true,
     "noEmit": true,
-    "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
     "incremental": true,
+    "jsx": "react-jsx",
     "plugins": [
       {
         "name": "next"
@@ -26,22 +28,17 @@
       "@/*": [
         "./*"
       ]
-    }
+    },
+    "allowJs": true
   },
   "include": [
     "next-env.d.ts",
-    "app/**/*.ts",
-    "app/**/*.tsx",
-    "sections/**/*.tsx",
-    "scene/**/*.ts",
-    "scene/**/*.tsx",
-    "lib/**/*.ts",
-    ".next/types/**/*.ts"
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules",
-    "src",
-    "out",
-    "components"
+    "node_modules"
   ]
 }

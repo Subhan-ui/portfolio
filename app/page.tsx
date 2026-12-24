@@ -1,5 +1,41 @@
-import Page from "@/sections/Page";
+import Contact from "@/components/Contact";
+import Design from "@/components/design/Design";
+import Experience from "@/components/Experience";
+import Header from "@/components/Header";
+import Hero from "@/components/Hero";
+import Skills from "@/components/Skills";
+import Town from "@/components/town/Town";
+import Work from "@/components/Work";
+import { look } from "@/lib/look";
+import { configured } from "@/server/config";
 
-export default function Home() {
-  return <Page />;
+export default function Page() {
+  return (
+    <>
+      <Header />
+      <main id="main">
+        <Hero />
+        <Work />
+        <section className="band" id="design">
+          <h2>Design a system that can grow</h2>
+          <p className="sub">
+            Pick an AI assistant, payments, ride sharing or video streaming, then add features, parts or a whole architecture. Watch the
+            traffic move, and see what breaks as more people arrive.
+          </p>
+          <Design />
+        </section>
+        <section className="band field" id="playground">
+          <h2 style={{ maxWidth: "15em" }}>Orders from everywhere. One system, nothing lost.</h2>
+          <p className="sub">
+            Six sources send orders into one system, and vans bring the parcels to the people who ordered. Place an order and follow it to
+            your door. Then switch a service off.
+          </p>
+          <Town look={look} real={configured()} />
+        </section>
+        <Experience />
+        <Skills />
+        <Contact />
+      </main>
+    </>
+  );
 }

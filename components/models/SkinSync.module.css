@@ -1,0 +1,62 @@
+.skin {
+  background: #f6d9d0;
+}
+.skin .phone {
+  width: 226px;
+  height: 440px;
+  margin-top: 22px;
+  padding: 14px 12px;
+}
+.phone > b {
+  padding-left: 4px;
+  font-size: 16px;
+}
+.phone svg {
+  display: block;
+  height: 128px;
+  margin: 4px auto 6px;
+}
+.ring {
+  transition: stroke-dasharray 0.5s;
+}
+.measures button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 8px;
+  align-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #101627;
+  font-size: 13px;
+  text-align: left;
+}
+.measures button::after {
+  content: "";
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #b4422f var(--v), #f3dfd8 var(--v));
+}
+.measures [aria-pressed="true"] {
+  background: #fbeee9;
+  font-weight: 700;
+}
+.again {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: #8f2f1f;
+  color: #fff;
+  font-weight: 650;
+}
+.again:disabled {
+  background: #ecd9d3;
+  color: #5d4a45;
+  cursor: default;
+}

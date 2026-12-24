@@ -1,0 +1,39 @@
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px 60px;
+  align-items: end;
+}
+.contact h2 {
+  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+}
+.contact p {
+  max-width: 30em;
+  margin-top: 18px;
+  font-size: 1.15rem;
+  color: var(--pale);
+}
+.mail {
+  display: block;
+  margin-bottom: 20px;
+  font-size: clamp(1.15rem, 2.2vw, 1.7rem);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  margin-top: 20px;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (max-width: 900px) {
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}

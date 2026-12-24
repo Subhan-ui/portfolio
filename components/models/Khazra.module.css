@@ -1,0 +1,75 @@
+.emissions {
+  background: #cfe6d6;
+}
+.emissions .window {
+  width: min(90%, 480px);
+  padding: 18px 20px;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.head b {
+  font-size: 17px;
+}
+.years {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid #9dbfa9;
+  border-radius: 8px;
+}
+.years button {
+  min-height: 44px;
+  padding: 0 13px;
+  border: 0;
+  background: #fff;
+  color: #101627;
+  font-weight: 600;
+}
+.years button:focus-visible {
+  outline-offset: -4px;
+}
+.years [aria-pressed="true"] {
+  background: #14593a;
+  color: #fff;
+}
+.bars {
+  margin-top: 10px;
+}
+.bars button {
+  display: grid;
+  grid-template-columns: 78px 1fr 40px;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #101627;
+  text-align: left;
+}
+.bars [aria-pressed="true"] {
+  background: #e8f4ec;
+  font-weight: 700;
+}
+.bars u {
+  width: var(--v);
+  height: 16px;
+  border-radius: 4px;
+  background: #1d7a4c;
+  transition: width 0.35s;
+}
+.bars span:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.emissions .window p {
+  min-height: 38px;
+  margin: 10px 8px 0;
+  color: #33493d;
+}

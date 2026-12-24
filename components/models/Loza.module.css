@@ -1,0 +1,58 @@
+.tools {
+  background: #ffe08a;
+}
+.tools .window {
+  padding: 14px 18px 18px;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 -6px;
+}
+.tabs button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #101627;
+  font-weight: 600;
+}
+.tabs [aria-pressed="true"] {
+  background: #fff0c2;
+}
+.field {
+  margin-top: 10px;
+}
+.field span {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+.field p {
+  height: 76px;
+  padding: 9px 12px;
+  overflow: auto;
+  border: 1px solid #cfc8b4;
+  border-radius: 8px;
+}
+.field .result {
+  background: #f5f2e8;
+  border-color: #f5f2e8;
+}
+.run {
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 8px;
+  background: #101627;
+  color: #fff;
+  font-weight: 650;
+}
+.run[aria-disabled="true"] {
+  background: #ddd8c8;
+  color: #4a4533;
+  cursor: default;
+}

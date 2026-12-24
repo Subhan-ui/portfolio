@@ -1,0 +1,100 @@
+.orders {
+  background: #dbe4fd;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 1px solid #dfe4f1;
+}
+.head b {
+  font-size: 17px;
+}
+.head button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #2447d8;
+  color: #fff;
+  font-weight: 650;
+}
+.head button:disabled {
+  background: #dfe4f1;
+  color: #4c5679;
+  cursor: default;
+}
+.row {
+  display: grid;
+  grid-template-columns: 22px 48px minmax(0, 1fr) 84px;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  padding: 4px 14px;
+  border: 0;
+  border-bottom: 1px solid #eaedf6;
+  background: #fff;
+  color: #101627;
+  font-size: 14px;
+  text-align: left;
+}
+.row:focus-visible {
+  outline-offset: -3px;
+}
+.row:disabled {
+  cursor: default;
+}
+.row[aria-pressed="true"] {
+  background: #edf1fd;
+}
+.row i {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #7f89ab;
+  border-radius: 5px;
+}
+.row[aria-pressed="true"] i {
+  background: #2447d8;
+  border-color: #2447d8;
+}
+.row[aria-pressed="true"] i::after {
+  content: "";
+  width: 9px;
+  height: 4px;
+  border: solid #fff;
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+.row:disabled i {
+  visibility: hidden;
+}
+.status {
+  justify-self: start;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.New {
+  background: #ffe9d6;
+  color: #7a3700;
+}
+.Booked {
+  background: #dfe8ff;
+  color: #1b3ac4;
+}
+.Delivered {
+  background: #d9f3e5;
+  color: #0c5a38;
+}
+.orders .note {
+  min-height: 44px;
+  padding: 10px 14px;
+  color: #4c5679;
+}
