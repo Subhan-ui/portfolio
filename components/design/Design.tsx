@@ -63,7 +63,9 @@ function breakNote(d: System, part: PartId): string {
         ? "The only server is down. Nobody can use the product."
         : "One server is down. The load balancer sends its work to the others.";
     case "worker":
-      return only ? `The only machine for ${lower} is down. Work waits in line.` : `One machine for ${lower} is down. Its work goes back in line.`;
+      return only
+        ? `The only machine for ${lower} is down. Work waits in line.`
+        : `One machine for ${lower} is down. Its work goes back in line.`;
     case "cache":
       return "The cache is gone, so every read now hits the database.";
     case "cdn":
@@ -289,7 +291,13 @@ export default function Design() {
     const ctx = c.getContext("2d")!;
     const css = getComputedStyle(c);
     const color = (name: string) => css.getPropertyValue(name).trim();
-    const colors: Colors = { read: color("--read"), write: color("--write"), line: color("--wire"), hot: color("--hot"), board: color("--board") };
+    const colors: Colors = {
+      read: color("--read"),
+      write: color("--write"),
+      line: color("--wire"),
+      hot: color("--hot"),
+      board: color("--board"),
+    };
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let seen = true;
     let last = -Infinity;
@@ -349,7 +357,12 @@ export default function Design() {
         ? "Add more users or a new feature, or press a part and break it."
         : "Ten million users, no failed requests. Now press a part and break it.",
     ];
-  const vars = size && { "--cw": `${size.board.cardWidth}px`, "--ch": `${size.board.cardHeight}px`, "--bar": `${size.bar}px`, "--tell": `${size.tell}px` };
+  const vars = size && {
+    "--cw": `${size.board.cardWidth}px`,
+    "--ch": `${size.board.cardHeight}px`,
+    "--bar": `${size.bar}px`,
+    "--tell": `${size.tell}px`,
+  };
 
   return (
     <div className={styles.playground}>
@@ -502,7 +515,11 @@ export default function Design() {
             <b>{strong}</b> {rest}
           </p>
           <div>
-            <button className={`${styles.button} ${styles.go}`} disabled={(!advice && !isBroken) || growing} onClick={() => act(advice?.action ?? "repair")}>
+            <button
+              className={`${styles.button} ${styles.go}`}
+              disabled={(!advice && !isBroken) || growing}
+              onClick={() => act(advice?.action ?? "repair")}
+            >
               {fixLabel(design, advice)}
             </button>
             <button className={`${styles.button} ${styles.grow}`} onClick={grow}>
@@ -513,10 +530,10 @@ export default function Design() {
       </div>
 
       <p className={styles.fine}>
-        <i className={styles.key} /> reads and files <i className={`${styles.key} ${styles.write}`} /> writes and jobs. Try typing “slow”, “fraud”
-        or “5 million users” in the search box. This is a simple model: it assumes 6 to 120 requests per user a day, depending on the product, a
-        peak of three times the average, 2,000 requests a second per server and 2,500 per database. Real systems need their own measurements.
-        Waiting times come from queueing theory.
+        <i className={styles.key} /> reads and files <i className={`${styles.key} ${styles.write}`} /> writes and jobs. Try typing “slow”,
+        “fraud” or “5 million users” in the search box. This is a simple model: it assumes 6 to 120 requests per user a day, depending on
+        the product, a peak of three times the average, 2,000 requests a second per server and 2,500 per database. Real systems need their
+        own measurements. Waiting times come from queueing theory.
       </p>
     </div>
   );

@@ -255,8 +255,7 @@ export const SOURCE_BUILDINGS: Record<SourceId, (parts: Parts & { tint: THREE.Ma
       0,
     );
     for (let i = 0; i < 3; i++)
-      for (let j = 0; j < 3; j++)
-        put(box(0.2, 0.1, 0.3, 0.03), tint, 0.54 - i * 0.34, 0.98 + i * 0.25, -0.6 + j * 0.42, 0, 0, -0.63);
+      for (let j = 0; j < 3; j++) put(box(0.2, 0.1, 0.3, 0.03), tint, 0.54 - i * 0.34, 0.98 + i * 0.25, -0.6 + j * 0.42, 0, 0, -0.63);
     put(box(0.14, 0.62, 1.2, 0.05), m.dark, -0.65, 1.68, 0);
     put(box(0.06, 0.44, 1, 0.03), glass, -0.56, 1.77, 0);
   },

@@ -23,7 +23,11 @@ export default function Khazra() {
 
   return (
     <div className={`${shared.shot} ${styles.emissions}`}>
-      <div className={`${shared.window} ${styles.window}`} role="group" aria-label="Working model of an emissions screen, with invented data">
+      <div
+        className={`${shared.window} ${styles.window}`}
+        role="group"
+        aria-label="Working model of an emissions screen, with invented data"
+      >
         <div className={styles.head}>
           <b>Emissions, tonnes CO₂e</b>
           <div className={styles.years} role="group" aria-label="Year">

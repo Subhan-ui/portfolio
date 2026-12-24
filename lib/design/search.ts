@@ -59,7 +59,9 @@ function users(d: Design, query: string): Entry[] {
   const n = typed * (/^m/.test(m[2] ?? "") ? 1e6 : m[2] ? 1e3 : 1);
   const scale = Math.round(Math.max(0, Math.min(80, 20 * Math.log10(n / 1000))));
   const id = `users:${scale}` as const;
-  return [{ id, icon: "growth", name: `${longNumber(people(scale))} users`, line: "Set how many people use it a day.", effect: effect(d, id) }];
+  return [
+    { id, icon: "growth", name: `${longNumber(people(scale))} users`, line: "Set how many people use it a day.", effect: effect(d, id) },
+  ];
 }
 
 function breaks(d: Design, query: string, words: string[]): Entry[] {

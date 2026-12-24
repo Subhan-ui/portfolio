@@ -125,11 +125,21 @@ export function Info({ design, part, sheet, onBack, onStep, onBreak, onRemove }:
       {STEPPERS[part]?.map(([unit, label]) => (
         <div className={styles.stepper} key={unit}>
           <span>{label}</span>
-          <button className={styles.button} aria-label={`Remove one: ${label}`} disabled={design[unit] <= least(unit)} onClick={() => onStep(unit, -1)}>
+          <button
+            className={styles.button}
+            aria-label={`Remove one: ${label}`}
+            disabled={design[unit] <= least(unit)}
+            onClick={() => onStep(unit, -1)}
+          >
             −
           </button>
           <b>{design[unit]}</b>
-          <button className={styles.button} aria-label={`Add one: ${label}`} disabled={design[unit] >= MAX[unit]} onClick={() => onStep(unit, 1)}>
+          <button
+            className={styles.button}
+            aria-label={`Add one: ${label}`}
+            disabled={design[unit] >= MAX[unit]}
+            onClick={() => onStep(unit, 1)}
+          >
             +
           </button>
         </div>

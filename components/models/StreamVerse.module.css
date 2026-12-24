@@ -68,8 +68,8 @@
 }
 .platforms button {
   display: grid;
-  grid-template-columns: 10px auto;
-  gap: 1px 10px;
+  grid-template-columns: 14px auto;
+  gap: 1px 6px;
   align-items: center;
   align-content: center;
   width: 128px;
@@ -86,8 +86,8 @@
 .platforms button::before {
   content: "";
   grid-row: 1 / 3;
-  width: 10px;
-  height: 10px;
+  width: 14px;
+  height: 14px;
   border: 2px solid #cbb6ee;
   border-radius: 50%;
 }

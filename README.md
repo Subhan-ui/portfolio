@@ -1,52 +1,77 @@
-# Subhan Shoukat · Portfolio
+# Subhan Shoukat, portfolio
 
-Personal portfolio built with **Next.js 15, TypeScript, Tailwind CSS 4 and Three.js (React Three Fiber + drei)**, exported as a static site for Firebase Hosting.
+The site is one page in Next.js 16 and TypeScript, with two playgrounds and a small real back end.
 
-The whole page is one scroll-driven 3D story: a four-layer "full stack" (Interface, Services, Data, Delivery) opens up to show
-each layer's skills, re-forms into a rising timeline of roles, gives way to a gallery of product screens, and reassembles at
-the end. Every model and screen is drawn in code, so there are no 3D files or screenshots to download.
+## Start
 
-## First-time setup (after the redesign)
-
-The old Create React App files must be removed once, because Next.js can't build while `public/index.html` exists:
-
-```bash
-npm run clean:legacy   # removes the old CRA files and earlier unused components
+```sh
 npm install
-npm run dev            # http://localhost:3000
+npm run dev            # http://localhost:3000, the town runs in the browser only
 ```
 
-## Editing content
+With the real back end (needs Docker):
 
-All text lives in [`lib/content.ts`](lib/content.ts): profile links, the latency numbers in the hero, projects, experience, skills.
-Replace `public/Subhan-Shoukat-CV.pdf` when your CV changes, and `public/subhan.jpg` for the photo.
-
-## Structure
-
-```
-app/page.tsx            entry
-sections/Page.tsx       all HTML content, one full-height "step" per scene beat (data-t = story time)
-sections/Driver.tsx     smooth scrolling (Lenis) + turns scroll position into story time
-lib/story.ts            story-time maths shared by the HTML and the 3D scene
-lib/content.ts          all copy and data: profile, layers/skills, experience, projects
-scene/World.tsx         the fixed WebGL canvas: lights, floor grid, shadows
-scene/Stack.tsx         the four layers, their skill tiles, request pulses and the experience timeline
-scene/Gallery.tsx       the project screens (coverflow driven by scroll)
-scene/screens.ts        the illustrated product screens, drawn with the canvas API
-scene/Rig.tsx           camera choreography for every moment of the story
+```sh
+docker compose up -d   # MongoDB
+npm run dev:backend    # the site, plus a stand-in for Vercel Queues
 ```
 
-To change what the scene shows, edit `lib/content.ts`: tiles come from `layers[].tiles`, timeline labels from
-`experience`, gallery screens from `projects`.
+## Where things are
 
-Accessibility: all content is real HTML that reads top to bottom, motion is reduced for visitors who ask for it,
-and the page works without the 3D on devices that have no WebGL.
+| What | Where |
+| --- | --- |
+| All words, projects, jobs and skills | `lib/content.ts` |
+| The look: `blue`, `dark` or `green` | `lib/look.ts`, one word |
+| The CV behind every "Download CV" | `public/Subhan-Shoukat-CV.pdf` |
+| Icons for skills | `public/skills.svg`, one symbol for each tool |
+| The five product screens | `components/models/` |
+| System design playground | `lib/design/` (words, model, search), `components/design/` |
+| 3D town | `lib/town/` (words, simulation), `components/town/` (Three.js, controls) |
+| Real back end | `server/`, `app/api/`, `vercel.json` |
 
-## Deploy
+## The real back end
 
-```bash
-npm run build                      # writes the static site to out/
-firebase deploy --only hosting     # or: npm run deploy
+A visitor's order in the town also goes through a real queue and database:
+
+1. `POST /api/orders` checks the message and puts one job in the queue. The order is safe from that moment.
+2. `/api/worker` is called by the queue, once for each service: Intake, Orders, Stock, Payments, Messages, Delivery, Reports.
+   Each job writes its step to MongoDB, then queues the next services.
+3. The page asks `GET /api/orders/[id]` until all seven steps are there.
+
+- **Nothing is lost.** The queue delivers a job until it is finished, also when the server dies in the middle.
+- **Nothing is counted twice.** Every write happens only if it hasn't happened yet. A second copy of an order stops at Intake.
+- **Switching a service off** makes its jobs fail for that visitor only. The queue tries again, for at most 30 seconds.
+- **Limits** keep it inside the free plans: 10,000 orders a month and 30 requests a minute from one address (`.env.example`).
+- **Privacy:** orders are invented and deleted after a day. Addresses are stored only as a mark that changes every minute.
+
+Without `MONGODB_URI` the town runs in the browser only, and the page doesn't mention a back end.
+
+## Tests
+
+```sh
+npm run typecheck
+npm test               # the two playgrounds' models, search and messages
+docker compose up -d && npm run test:backend   # crashes, repeats, outages, limits, against a real MongoDB
 ```
 
-`firebase.json` serves `out/`. If the Firebase CLI asks for a project, run `firebase use --add` and pick `subhan-portfolio-1908`.
+## Put it online on Vercel's free plan
+
+1. Import this repository at vercel.com. No settings are needed: the site works at once, with the town in the browser.
+2. For the real back end, make a free MongoDB database (Atlas, "Free" cluster) and allow access from any address, because
+   Vercel's free plan has no fixed one.
+3. Add `MONGODB_URI` to the project's environment variables, with a database name at the end, such as `/portfolio`. Deploy again.
+4. Put the final address in `profile.site` in `lib/content.ts`.
+
+Vercel Queues is a beta feature. If it is ever unavailable, the page says so for that order and the browser version continues.
+
+The old address, subhan-portfolio-1908.web.app, can forward to the new one. Put this in a `firebase.json` and run
+`firebase deploy --only hosting`:
+
+```json
+{
+  "hosting": {
+    "public": "public",
+    "redirects": [{ "source": "/:path*", "destination": "https://NEW-ADDRESS/:path*", "type": 301 }]
+  }
+}
+```

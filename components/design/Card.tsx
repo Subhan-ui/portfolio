@@ -22,7 +22,8 @@ function facts(d: Design, m: Result, part: PartId): [line: string, load: number,
       return ["In memory", 0, loadOf(KINDS[d.kind].hit)];
     case "db": {
       const l = m.dbGone && d.shards === 1 ? Infinity : load.db;
-      const line = d.copies || d.shards > 1 ? `${count(d.shards, "shard")}, ${d.copies === 1 ? "1 copy" : `${d.copies} copies`}` : "1 machine";
+      const line =
+        d.copies || d.shards > 1 ? `${count(d.shards, "shard")}, ${d.copies === 1 ? "1 copy" : `${d.copies} copies`}` : "1 machine";
       return [line, l, loadOf(l)];
     }
     case "queue":

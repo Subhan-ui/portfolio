@@ -135,8 +135,22 @@ export function createScene(
   scene.add(lamps);
 
   const TREES = [
-    [-12.6, -10.6], [-10.4, -9.6], [-13.6, -7.6], [-8.2, -10.4], [-9.6, -6.9], [-7.2, 11], [-6.6, 5.2], [2.7, -3.7], [2.4, -11.2],
-    [2.5, 11.2], [10.95, -4.4], [10.95, 4.5], [10.95, 11.2], [10.95, 1.6], [-6.6, -4.4], [-12, 11.6],
+    [-12.6, -10.6],
+    [-10.4, -9.6],
+    [-13.6, -7.6],
+    [-8.2, -10.4],
+    [-9.6, -6.9],
+    [-7.2, 11],
+    [-6.6, 5.2],
+    [2.7, -3.7],
+    [2.4, -11.2],
+    [2.5, 11.2],
+    [10.95, -4.4],
+    [10.95, 4.5],
+    [10.95, 11.2],
+    [10.95, 1.6],
+    [-6.6, -4.4],
+    [-12, 11.6],
   ];
   assemble(scene, (put) =>
     TREES.forEach(([x, z], i) => {
@@ -586,8 +600,19 @@ export function createScene(
   /* ---------- labels ---------- */
 
   const LABEL_HEIGHT: Record<PlaceId, number> = {
-    web: 2.6, app: 3.1, market: 2.5, social: 3, till: 2.7, phone: 2.7,
-    intake: 4, orders: 4.3, stock: 3.7, pay: 3.9, ship: 3.3, stats: 3.9, msg: 4.7,
+    web: 2.6,
+    app: 3.1,
+    market: 2.5,
+    social: 3,
+    till: 2.7,
+    phone: 2.7,
+    intake: 4,
+    orders: 4.3,
+    stock: 3.7,
+    pay: 3.9,
+    ship: 3.3,
+    stats: 3.9,
+    msg: 4.7,
   };
   const point = new THREE.Vector3();
   const toStage = (x: number, y: number, z: number) => {

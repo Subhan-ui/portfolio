@@ -159,8 +159,7 @@ export const KINDS: Record<KindId, Kind> = {
     parts: {
       db: {
         name: "Ledger",
-        about:
-          "Records every movement of money twice, as a debit and a credit, in one step. Copies take over, shards split the accounts.",
+        about: "Records every movement of money twice, as a debit and a credit, in one step. Copies take over, shards split the accounts.",
         tradeoff: "Trade-off: moving money between two shards needs extra care, so it is slower.",
       },
       worker: {
@@ -422,7 +421,13 @@ export const PLANS: Record<PlanId, Plan> = {
     has: {},
     grows: [],
   },
-  one: { name: "Single server", line: "Simple and cheap. One of everything.", words: "monolith simple start small cheap mvp", has: {}, grows: [] },
+  one: {
+    name: "Single server",
+    line: "Simple and cheap. One of everything.",
+    words: "monolith simple start small cheap mvp",
+    has: {},
+    grows: [],
+  },
   web: {
     name: "Load-balanced web app",
     line: "Several servers and a database copy.",
@@ -457,15 +462,78 @@ export type Icon = PartId | "plan" | "growth" | "break";
 export const GROUPS = ["Features", "Parts", "Ready-made designs"];
 export type Offer = { id: Unit | PlanId; group: number; icon: Icon; name: string; line: string; words: string };
 export const OFFERS: Offer[] = [
-  { id: "search", group: 0, icon: "search", name: "Search", line: "Find anything by typing a few words.", words: "search find text index elasticsearch filter lookup" },
-  { id: "live", group: 0, icon: "live", name: "Live updates", line: "New content appears without a refresh.", words: "live realtime real time websocket push notifications instant messages chat typing" },
-  { id: "files", group: 0, icon: "files", name: "Uploads", line: "Brings file storage, a queue and workers.", words: "photo photos video upload uploads image images file files storage s3 bucket media pictures" },
-  { id: "cdn", group: 1, icon: "cdn", name: "CDN", line: "Sends files from close to each user.", words: "cdn content delivery network edge images files static slow far global fast speed photos" },
-  { id: "server", group: 1, icon: "server", name: "Another server", line: "More room to run your code.", words: "server servers instance replica load balancer scale horizontal compute busy crash slow down more" },
-  { id: "cache", group: 1, icon: "cache", name: "Cache", line: "Keeps common answers in memory.", words: "cache redis memory slow fast speed reads database busy quick" },
-  { id: "copies", group: 1, icon: "db", name: "Database copy", line: "Answers reads and can take over.", words: "database copy replica read reads backup failover safe lose data slow down busy" },
-  { id: "shards", group: 1, icon: "db", name: "Database shard", line: "Splits the data to share the writes.", words: "database shard shards partition split write writes big data slow busy" },
-  { id: "worker", group: 1, icon: "worker", name: "Queue and worker", line: "Does slow work in the background.", words: "queue worker workers background job jobs async kafka rabbitmq email emails slow processing" },
+  {
+    id: "search",
+    group: 0,
+    icon: "search",
+    name: "Search",
+    line: "Find anything by typing a few words.",
+    words: "search find text index elasticsearch filter lookup",
+  },
+  {
+    id: "live",
+    group: 0,
+    icon: "live",
+    name: "Live updates",
+    line: "New content appears without a refresh.",
+    words: "live realtime real time websocket push notifications instant messages chat typing",
+  },
+  {
+    id: "files",
+    group: 0,
+    icon: "files",
+    name: "Uploads",
+    line: "Brings file storage, a queue and workers.",
+    words: "photo photos video upload uploads image images file files storage s3 bucket media pictures",
+  },
+  {
+    id: "cdn",
+    group: 1,
+    icon: "cdn",
+    name: "CDN",
+    line: "Sends files from close to each user.",
+    words: "cdn content delivery network edge images files static slow far global fast speed photos",
+  },
+  {
+    id: "server",
+    group: 1,
+    icon: "server",
+    name: "Another server",
+    line: "More room to run your code.",
+    words: "server servers instance replica load balancer scale horizontal compute busy crash slow down more",
+  },
+  {
+    id: "cache",
+    group: 1,
+    icon: "cache",
+    name: "Cache",
+    line: "Keeps common answers in memory.",
+    words: "cache redis memory slow fast speed reads database busy quick",
+  },
+  {
+    id: "copies",
+    group: 1,
+    icon: "db",
+    name: "Database copy",
+    line: "Answers reads and can take over.",
+    words: "database copy replica read reads backup failover safe lose data slow down busy",
+  },
+  {
+    id: "shards",
+    group: 1,
+    icon: "db",
+    name: "Database shard",
+    line: "Splits the data to share the writes.",
+    words: "database shard shards partition split write writes big data slow busy",
+  },
+  {
+    id: "worker",
+    group: 1,
+    icon: "worker",
+    name: "Queue and worker",
+    line: "Does slow work in the background.",
+    words: "queue worker workers background job jobs async kafka rabbitmq email emails slow processing",
+  },
   ...(Object.keys(PLANS) as PlanId[]).map((id) => ({
     id,
     group: 2,

@@ -29,7 +29,11 @@ export default function StreamVerse() {
   };
 
   return (
-    <div className={`${shared.shot} ${styles.stream} ${live ? styles.live : ""}`} role="group" aria-label="Working model of a streaming app">
+    <div
+      className={`${shared.shot} ${styles.stream} ${live ? styles.live : ""}`}
+      role="group"
+      aria-label="Working model of a streaming app"
+    >
       <div className={`${shared.phone} ${styles.phone}`}>
         <svg viewBox="0 0 150 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <rect width="150" height="300" fill="#4b2a8c" />

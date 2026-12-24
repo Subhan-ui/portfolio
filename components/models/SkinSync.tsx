@@ -43,7 +43,11 @@ export default function SkinSync() {
     <div className={`${shared.shot} ${styles.skin}`} role="group" aria-label="Working model of a facial analysis app">
       <div className={`${shared.phone} ${styles.phone}`}>
         <b>Your results</b>
-        <svg viewBox="0 0 164 150" role="img" aria-label={busy ? "Analyzing" : `${measure === undefined ? "Overall" : MEASURES[measure]}: ${shown}`}>
+        <svg
+          viewBox="0 0 164 150"
+          role="img"
+          aria-label={busy ? "Analyzing" : `${measure === undefined ? "Overall" : MEASURES[measure]}: ${shown}`}
+        >
           <circle cx="82" cy="75" r="60" fill="none" stroke="#f3dfd8" strokeWidth="13" />
           <circle
             className={styles.ring}

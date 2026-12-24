@@ -38,7 +38,6 @@ const COLORS = {
 } satisfies Record<string, Record<Look, string>>;
 
 export type Colors = Record<keyof typeof COLORS, string>;
-export const colorsFor = (look: Look) =>
-  Object.fromEntries(Object.entries(COLORS).map(([name, c]) => [name, c[look]])) as Colors;
+export const colorsFor = (look: Look) => Object.fromEntries(Object.entries(COLORS).map(([name, c]) => [name, c[look]])) as Colors;
 
 export const BROKEN = "#ff3d1f";

@@ -57,7 +57,12 @@ type Source = { name: string; about: string; /** Its part of the traffic. */ sha
 export const sources = (look: Look): Record<SourceId, Source> => ({
   web: { name: "Website", share: 1, color: look === "green" ? "#ff8a70" : "#ffd23f", about: "Sends an order the moment a customer pays." },
   app: { name: "Mobile app", share: 0.8, color: "#b98aff", about: "May send an order again when a phone loses its signal." },
-  market: { name: "Marketplace", share: 0.7, color: "#2fc4b2", about: "Uses its own order format, and sometimes sends the same order twice." },
+  market: {
+    name: "Marketplace",
+    share: 0.7,
+    color: "#2fc4b2",
+    about: "Uses its own order format, and sometimes sends the same order twice.",
+  },
   social: { name: "Social shop", share: 0.6, color: "#ff86c4", about: "Quiet for hours, then very busy after one popular post." },
   till: {
     name: "Store till",

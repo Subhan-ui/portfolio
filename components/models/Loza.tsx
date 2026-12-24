@@ -40,7 +40,11 @@ export default function Loza() {
 
   return (
     <div className={`${shared.shot} ${styles.tools}`}>
-      <div className={`${shared.window} ${styles.window}`} role="group" aria-label="Working model of an AI tools screen, with invented data">
+      <div
+        className={`${shared.window} ${styles.window}`}
+        role="group"
+        aria-label="Working model of an AI tools screen, with invented data"
+      >
         <div className={styles.tabs} role="group" aria-label="Tool">
           {TOOLS.map((t, i) => (
             <button

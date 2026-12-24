@@ -735,3 +735,12 @@
     animation: none;
   }
 }
+@container (max-width: 320px) {
+  .kinds button {
+    padding: 0 2px;
+    font-size: 13px;
+  }
+  .numbers {
+    white-space: nowrap;
+  }
+}

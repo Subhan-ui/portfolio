@@ -5,9 +5,7 @@ import { SERVICE_IDS, SERVICES, type ServiceId, type SourceId } from "@/lib/town
 import type { NewOrder, RealStatus, Switches } from "@/lib/town/real";
 import styles from "./RealOrder.module.css";
 
-type State =
-  | { is: "idle" | "sending" | "refused" | "slow" }
-  | { is: "running" | "done"; status: RealStatus; off: ServiceId[] };
+type State = { is: "idle" | "sending" | "refused" | "slow" } | { is: "running" | "done"; status: RealStatus; off: ServiceId[] };
 
 const GIVE_UP_MS = 75_000;
 const send = (method: "POST" | "PUT", path: string, body: NewOrder | Switches) =>
@@ -51,7 +49,13 @@ export function useRealOrder(enabled: boolean) {
       setState({ is: "sending" });
       const id = crypto.randomUUID();
       try {
-        const answer = await send("POST", "/api/orders", { id, visitor: visitor.current, source, off: switchedOff, ...(twice && { twice }) });
+        const answer = await send("POST", "/api/orders", {
+          id,
+          visitor: visitor.current,
+          source,
+          off: switchedOff,
+          ...(twice && { twice }),
+        });
         if (signal.aborted) return;
         if (!answer.ok) return setState({ is: "refused" });
         await follow(id, twice, signal);

@@ -13,7 +13,7 @@
 .project h3 {
   font-size: 1.9rem;
 }
-.project p {
+.project > p {
   margin-top: 12px;
 }
 .project .tech {

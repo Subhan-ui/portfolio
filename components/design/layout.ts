@@ -56,7 +56,6 @@ export function place(b: Board, part: PartId, moved: Partial<Record<PartId, Poin
   return moved[part] ?? [COLUMNS[column] * b.width, ROWS[row] * b.height];
 }
 
-
 /** Keeps a card that is dragged on the board. */
 export const inside = (b: Board, [x, y]: Point): Point => [
   Math.max(b.cardWidth / 2 + 8, Math.min(b.width - b.cardWidth / 2 - 8, x)),

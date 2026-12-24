@@ -41,7 +41,13 @@ export default function InMind() {
         {orders.map((o) => {
           const fixed = o.status !== "New";
           return (
-            <button key={o.id} className={styles.row} disabled={fixed} aria-pressed={fixed ? undefined : !!o.selected} onClick={() => toggle(o.id)}>
+            <button
+              key={o.id}
+              className={styles.row}
+              disabled={fixed}
+              aria-pressed={fixed ? undefined : !!o.selected}
+              onClick={() => toggle(o.id)}
+            >
               <i />
               <b>{o.id}</b>
               <span>{o.store}</span>

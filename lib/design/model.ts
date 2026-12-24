@@ -104,9 +104,7 @@ export function evaluate(d: Design, now = Date.now()) {
   const shardReads = misses / d.shards;
   const dbCapacity = capacity(d, "db");
   const shardLoad = (n: number) =>
-    n > 0
-      ? Math.max(shardWrites / dbCapacity, (shardWrites * 0.5 + shardReads / n) / dbCapacity)
-      : (shardWrites + shardReads) / dbCapacity;
+    n > 0 ? Math.max(shardWrites / dbCapacity, (shardWrites * 0.5 + shardReads / n) / dbCapacity) : (shardWrites + shardReads) / dbCapacity;
   const healthy = shardLoad(d.copies);
   const hurt = shardLoad(copies);
   const db = broken.db ? Math.max(healthy, hurt) : healthy;
@@ -119,10 +117,7 @@ export function evaluate(d: Design, now = Date.now()) {
 
   // Requests that fail.
   const serverFails = servers ? refused(server) : 1;
-  const dbFails = Math.min(
-    1,
-    refused(healthy) * (1 - one) + (dbGone ? one : refused(hurt) * one) + (takingOver ? (1 - k.reads) * one : 0),
-  );
+  const dbFails = Math.min(1, refused(healthy) * (1 - one) + (dbGone ? one : refused(hurt) * one) + (takingOver ? (1 - k.reads) * one : 0));
   const toDb = (misses + writes) / dynamic;
   const extra =
     (refused(search) * k.finds * core) / dynamic +

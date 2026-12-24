@@ -21,7 +21,12 @@ const queue = async () => (await (await fetch(`http://127.0.0.1:${QUEUE}`)).json
 
 async function until(check: () => unknown, ms = 20_000) {
   for (const end = Date.now() + ms; ; await sleep(40)) {
-    if (await Promise.resolve().then(check).catch(() => false)) return;
+    if (
+      await Promise.resolve()
+        .then(check)
+        .catch(() => false)
+    )
+      return;
     if (Date.now() > end) throw new Error(`Timed out: ${check}`);
   }
 }
@@ -55,8 +60,7 @@ const order = (off: ServiceId[] = [], more = {}) => ({
 });
 const place = async (o: ReturnType<typeof order>) => assert.equal((await post("/api/orders", o)).status, 202);
 const status = async (id: string) => (await (await fetch(`${site}/api/orders/${id}`)).json()) as RealStatus;
-const finished = (id: string) =>
-  until(async () => Object.keys((await status(id)).steps).length === SERVICE_IDS.length, 45_000);
+const finished = (id: string) => until(async () => Object.keys((await status(id)).steps).length === SERVICE_IDS.length, 45_000);
 
 before(async () => {
   await mongo.db().dropDatabase();
@@ -116,7 +120,10 @@ test("orders survive when the server is killed in the middle of the work", async
   await until(async () => (await orders.countDocuments({ _id: { $in: all.map((o) => o.id) } })) > 5);
   await stop();
   const halfway = await orders.find({ _id: { $in: all.map((o) => o.id) } }).toArray();
-  assert.ok(halfway.length < 40 || halfway.some((o) => Object.keys(o.steps).length < SERVICE_IDS.length), "killed too late to test anything");
+  assert.ok(
+    halfway.length < 40 || halfway.some((o) => Object.keys(o.steps).length < SERVICE_IDS.length),
+    "killed too late to test anything",
+  );
   await start();
   for (const o of all) await finished(o.id);
   await until(async () => (await queue()).left === 0);
