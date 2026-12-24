@@ -12,7 +12,8 @@
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test \"tests/*.test.ts\"",
-    "test:backend": "next build && node --test --test-concurrency=1 tests/backend/*.test.ts"
+    "test:backend": "next build && node --test tests/backend/*.test.ts",
+    "dev:backend": "node dev/server.ts"
   },
   "dependencies": {
     "@vercel/functions": "^4.0.8",
