@@ -1,5 +1,6 @@
 import type { Look } from "../look.ts";
 import {
+  DOORS,
   HOMES_Z,
   isService,
   ownColor,
@@ -67,7 +68,9 @@ const FULL = 130;
 const JOB_SECONDS = 0.62;
 /** Orders a second, for each kind of day. */
 const RATES = [0.17, 0.55, 0.85];
-const PARCEL_SPEED = 5.2;
+const PARCEL_SPEED = 6;
+/** How far from the middle of a building parcels go round it. */
+const EDGE = 2.85;
 const DEPOT: Vec = { x: 9.3, y: 0.05, z: -8.2 };
 
 const vec = (x: number, y: number, z: number): Vec => ({ x, y, z });
@@ -80,11 +83,11 @@ function walk(on: { pos: Vec; walk?: Walk }, path: Vec[], speed: number, then: (
   on.walk = { path, length, done: 0, speed, then };
 }
 
-/** Where the nth parcel in a queue lies, on the tray in front of its building. */
+/** Where the nth parcel in a queue lies, on the tray in front of its building. The first is the closest to the door. */
 function slot(id: ServiceId, n: number): Vec {
   const [x, z] = SPOTS[id];
   const i = Math.min(n, 31);
-  return vec(x + 2.45 - (i % 4) * 0.47, 0.3 + Math.floor(i / 8) * 0.44, z + 2.45 - (Math.floor(i / 4) % 2) * 0.47);
+  return vec(x + 0.95 + (i % 4) * 0.47, 0.25 + Math.floor(i / 8) * 0.4, z + 2.1 + (Math.floor(i / 4) % 2) * 0.45);
 }
 
 export class Simulation {
@@ -296,15 +299,17 @@ export class Simulation {
 
   /** A parcel leaves one place and joins the queue of the next. */
   private send(from: PlaceId, to: ServiceId, order: Order, raw = false) {
-    const [x, z] = SPOTS[from];
-    const parcel: Parcel = { order, to, raw, pos: vec(x, 0.16, z), inside: false, until: 0 };
-    this.parcels.push(parcel);
     const path = roadBetween(from, to).map(([x, z]) => vec(x, 0.16, z));
-    // It stops in front of the building, not in the middle of it.
-    const [before, end] = path.slice(-2);
-    const length = distance(before, end) || 1;
-    end.x -= ((end.x - before.x) / length) * 2.55;
-    end.z -= ((end.z - before.z) / length) * 2.55;
+    // A source hands its parcel over at its front.
+    if (raw) path[0].x += 1.25;
+    // It goes round the building to the tray in front, never through a wall.
+    const [before, { x, z }] = path.slice(-2);
+    path.pop();
+    if (before.x < x - EDGE) path.push(vec(x - EDGE, 0.16, z), vec(x - EDGE, 0.16, z + EDGE));
+    else if (before.z < z) path.push(vec(x, 0.16, z - EDGE), vec(x + EDGE, 0.16, z - EDGE), vec(x + EDGE, 0.25, z + 2.1));
+    if (before.z >= z) path.push(vec(x + 0.4, 0.25, z + EDGE));
+    const parcel: Parcel = { order, to, raw, pos: { ...path[0] }, inside: false, until: 0 };
+    this.parcels.push(parcel);
     walk(parcel, path, PARCEL_SPEED, () => {
       parcel.walk = undefined;
       this.places[to].queue.push(parcel);
@@ -316,7 +321,10 @@ export class Simulation {
     const parcel = place.queue.shift()!;
     place.busy.push(parcel);
     const [x, z] = SPOTS[id];
-    walk(parcel, [{ ...parcel.pos }, vec(x, 0.5, z)], 7, () => {
+    const [dx, dz] = DOORS[id];
+    // Payments has steps in front of its door.
+    const y = id === "pay" ? 0.55 : 0.25;
+    walk(parcel, [{ ...parcel.pos }, vec(x + dx, y, z + dz + 0.35), vec(x + dx, y, z + dz - 0.4)], 4, () => {
       parcel.walk = undefined;
       parcel.inside = true;
       parcel.until = this.clock + JOB_SECONDS;

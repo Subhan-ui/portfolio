@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SERVICE_IDS } from "../lib/town/content.ts";
+import { SERVICE_IDS, SPOTS } from "../lib/town/content.ts";
 import { isId, parseOrder, parseSwitches } from "../lib/town/real.ts";
 import { Simulation } from "../lib/town/simulation.ts";
 
@@ -56,4 +56,17 @@ test("messages to the back end must have exactly the known shape", () => {
     assert.equal(parseOrder(wrong), undefined, JSON.stringify(wrong));
   assert.equal(parseSwitches({ visitor: id, off: [{}] }), undefined);
   assert.equal(isId(`${id}\n`), false);
+});
+
+test("parcels go round the building they are sent to, and enter by its door", () => {
+  const s = town();
+  s.setTraffic(1);
+  for (let i = 0; i < 60 * 30; i++) {
+    s.tick(1 / 30);
+    for (const p of s.parcels) {
+      if (s.places[p.to].busy.includes(p)) continue;
+      const [x, z] = SPOTS[p.to];
+      assert.ok(Math.abs(p.pos.x - x) > 1.95 || Math.abs(p.pos.z - z) > 1.95, `${p.to} at ${p.pos.x - x}, ${p.pos.z - z}`);
+    }
+  }
 });

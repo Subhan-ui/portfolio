@@ -123,6 +123,16 @@ export const SPOTS: Record<PlaceId, Spot> = {
   stats: [7, 0],
   msg: [7, 8.5],
 };
+/** The door where a service takes its parcels in, seen from the middle of its building. It is always on the front. */
+export const DOORS: Record<ServiceId, Spot> = {
+  intake: [0.85, 1.5],
+  orders: [0.9, 1.85],
+  stock: [0.9, 1.02],
+  pay: [0.95, 0.52],
+  ship: [1.4, 0.26],
+  stats: [0.9, 1.25],
+  msg: [0.65, 0.8],
+};
 /** The homes stand in a row. */
 export const HOMES_X = 16.2;
 export const HOMES_Z = [-9, -4.5, 0, 4.5, 9];

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { ServiceId, SourceId } from "@/lib/town/content";
+import { DOORS, type ServiceId, type SourceId } from "@/lib/town/content";
 import type { Colors } from "./colors";
 import { ball, box, column, prism, type Put } from "./shapes";
 
@@ -42,14 +42,25 @@ function side({ put, glass }: Parts, n: number, w: number, h: number, y: number,
   for (let i = 0; i < n; i++) put(box(0.1, h, w, 0.04), glass, x, y, z + i * gap);
 }
 
+/** An open door in its frame, facing the front, or the right side. Parcels pass through it. */
+function door({ put, wall, m }: Parts, x: number, y: number, z: number, onSide = false) {
+  const size = (across: number, deep: number): [number, number] => (onSide ? [deep, across] : [across, deep]);
+  const piece = (g: [number, number], h: number, material: THREE.Material, up: number, out: number, r: number) =>
+    put(box(g[0], h, g[1], r), material, onSide ? x + out : x, y + up, onSide ? z : z + out);
+  piece(size(0.86, 0.12), 0.86, wall, 0, 0, 0.04);
+  piece(size(0.66, 0.06), 0.76, m.dark, 0, 0.05, 0.02);
+  piece(size(0.98, 0.34), 0.08, m.roof, 0.86, 0.12, 0.03);
+}
+const entrance = (p: Parts, id: ServiceId, y = 0.15) => door(p, DOORS[id][0], y, DOORS[id][1]);
+
 export const SERVICE_BUILDINGS: Record<ServiceId, Draw> = {
-  /** A gate: every parcel passes under it. */
+  /** A gate: checked parcels leave under it. */
   intake(p) {
     const { put, wall, m } = p;
     for (const z of [-1.35, 1.35]) {
       put(box(2.9, 2.3, 1, 0.16), wall, -0.1, 0.15, z - 0.35);
       put(box(3.05, 0.16, 1.15, 0.18), m.dark, -0.1, 2.42, z - 0.35);
-      front(p, 3, 0.5, 0.6, 1.35, z + 0.17, -0.95, 0.85);
+      front(p, 2, 0.5, 0.6, 1.35, z + 0.17, -1.15, 0.75);
       side(p, 1, 0.5, 0.6, 1.35, 1.37, z - 0.35, 1);
     }
     put(box(1.9, 0.95, 3.6, 0.14), wall, -0.1, 2.55, -0.35);
@@ -57,14 +68,18 @@ export const SERVICE_BUILDINGS: Record<ServiceId, Draw> = {
     put(box(2.05, 0.14, 3.75, 0.16), m.dark, -0.1, 3.48, -0.35);
     put(box(0.12, 0.34, 1.5, 0.04), m.roof, 1.42, 2, -0.35);
     put(box(2.9, 0.06, 1.6, 0.05), m.steel, -0.1, 0.17, -0.35);
+    entrance(p, "intake");
   },
   /** A round hall of glass on a wide base. */
   orders(p) {
     const { put, wall, glass, m } = p;
     put(box(3.7, 1.35, 3.7, 0.5), wall, 0, 0.15, 0);
     put(box(3.9, 0.16, 3.9, 0.55), m.dark, 0, 1.48, 0);
-    front(p, 4, 0.5, 0.62, 0.5, 1.83, -1.14, 0.76);
-    side(p, 4, 0.5, 0.62, 0.5, 1.83, -1.14, 0.76);
+    front(p, 1, 0.5, 0.62, 0.5, 1.83, -1.1, 1);
+    side(p, 2, 0.5, 0.62, 0.5, 1.83, -1.1, 2.2);
+    entrance(p, "orders");
+    door(p, 0, 0.15, 1.85);
+    door(p, 1.85, 0.15, 0, true);
     put(column(1.28, 1.28, 1.15), glass, 0, 1.6, 0);
     for (let i = 0; i < 14; i++) {
       const a = (i * Math.PI) / 7;
@@ -96,11 +111,11 @@ export const SERVICE_BUILDINGS: Record<ServiceId, Draw> = {
       );
       put(box(0.06, 0.66, 2.8, 0.02), glass, x - 0.02, 1.9, -0.6);
     }
-    put(box(1.5, 1.2, 0.1, 0.04), m.dark, -1, 0.15, 1.02);
-    for (let i = 0; i < 5; i++) put(box(1.4, 0.04, 0.06, 0.01), m.steel, -1, 0.35 + i * 0.22, 1.07);
-    side(p, 3, 0.6, 0.5, 0.75, 1.98, -1.5, 0.9);
-    for (const y of [0.15, 0.72, 1.29]) put(box(1.5, 0.05, 0.62, 0.03), m.steel, 0.95, y + 0.05, 1.4);
-    for (const x of [0.24, 1.66]) put(box(0.06, 1.7, 0.6, 0.02), m.steel, x, 0.15, 1.4);
+    entrance(p, "stock");
+    door(p, 2, 0.15, 0, true);
+    side(p, 2, 0.6, 0.5, 0.75, 1.98, -1.7, 0.85);
+    for (const y of [0.15, 0.72, 1.29]) put(box(1.5, 0.05, 0.62, 0.03), m.steel, -1.05, y + 0.05, 1.4);
+    for (const x of [-1.76, -0.34]) put(box(0.06, 1.7, 0.6, 0.02), m.steel, x, 0.15, 1.4);
     const goods = [
       [0.5, 0.22],
       [0.95, 0.22],
@@ -110,7 +125,7 @@ export const SERVICE_BUILDINGS: Record<ServiceId, Draw> = {
       [0.8, 1.36],
       [1.25, 1.36],
     ];
-    for (const [x, y] of goods) put(box(0.36, 0.33, 0.4, 0.04), m.box, x, y, 1.4);
+    for (const [x, y] of goods) put(box(0.36, 0.33, 0.4, 0.04), m.box, x - 2, y, 1.4);
   },
   /** A bank with columns and a coin. */
   pay(p) {
@@ -118,11 +133,12 @@ export const SERVICE_BUILDINGS: Record<ServiceId, Draw> = {
     for (let i = 0; i < 3; i++) put(box(4 - i * 0.26, 0.14, 3.5 - i * 0.26, 0.08), wall, -0.1, 0.15 + i * 0.13, -0.3);
     put(box(3.1, 1.5, 2.1, 0.08), wall, -0.1, 0.54, -0.55);
     put(box(0.75, 1.1, 0.1, 0.03), glass, -0.1, 0.55, 0.52);
-    front(p, 2, 0.5, 0.6, 0.95, 0.51, -1.2, 2.2);
+    front(p, 1, 0.5, 0.6, 0.95, 0.51, -1.2, 1);
+    entrance(p, "pay", 0.54);
     side(p, 2, 0.55, 0.7, 0.85, 1.46, -1, 0.95);
-    for (let i = 0; i < 5; i++) {
-      put(column(0.13, 0.15, 1.5, 16), wall, -1.5 + i * 0.7, 0.54, 0.92);
-      put(box(0.38, 0.1, 0.38, 0.03), wall, -1.5 + i * 0.7, 2.02, 0.92);
+    for (const x of [-1.5, -0.8, 0.45, 1.45]) {
+      put(column(0.13, 0.15, 1.5, 16), wall, x, 0.54, 0.92);
+      put(box(0.38, 0.1, 0.38, 0.03), wall, x, 2.02, 0.92);
     }
     put(box(3.7, 0.24, 3.1, 0.06), wall, -0.1, 2.1, -0.25);
     put(
@@ -149,7 +165,8 @@ export const SERVICE_BUILDINGS: Record<ServiceId, Draw> = {
     put(box(4.4, 0.1, 1, 0.05), m.roof, 0, 1.34, 0.65);
     for (let i = 0; i < 3; i++) {
       put(box(1.05, 0.98, 0.1, 0.04), m.dark, -1.4 + i * 1.4, 0.15, 0.26);
-      for (let j = 0; j < 4; j++) put(box(1, 0.04, 0.06, 0.01), m.steel, -1.4 + i * 1.4, 0.32 + j * 0.2, 0.32);
+      // Parcels use the other two, so their shutters are up.
+      if (!i) for (let j = 0; j < 4; j++) put(box(1, 0.04, 0.06, 0.01), m.steel, -1.4, 0.32 + j * 0.2, 0.32);
     }
     side(p, 2, 0.6, 0.55, 0.6, 2.18, -1.5, 1);
     put(box(1.7, 0.85, 1.4, 0.12), wall, -1, 1.74, -1.1);
@@ -161,7 +178,8 @@ export const SERVICE_BUILDINGS: Record<ServiceId, Draw> = {
     const { put, wall, m } = p;
     put(box(3.7, 1.5, 3.2, 0.2), wall, -0.1, 0.15, -0.35);
     put(box(3.9, 0.16, 3.4, 0.22), m.dark, -0.1, 1.62, -0.35);
-    front(p, 5, 0.42, 0.75, 0.5, 1.24, -1.5, 0.7);
+    front(p, 3, 0.42, 0.75, 0.5, 1.24, -1.5, 0.7);
+    entrance(p, "stats");
     side(p, 4, 0.45, 0.75, 0.5, 1.74, -1.45, 0.72);
   },
   /** An envelope and a mast. The scene adds the waves. */
@@ -169,7 +187,8 @@ export const SERVICE_BUILDINGS: Record<ServiceId, Draw> = {
     const { put, wall, m } = p;
     put(box(3.1, 1.1, 2.6, 0.3), wall, -0.2, 0.15, -0.5);
     put(box(3.25, 0.14, 2.75, 0.32), m.dark, -0.2, 1.23, -0.5);
-    front(p, 3, 0.6, 0.5, 0.48, 0.79, -1.05, 0.85);
+    front(p, 2, 0.6, 0.5, 0.48, 0.79, -1.15, 0.8);
+    entrance(p, "msg");
     side(p, 2, 0.65, 0.5, 0.48, 1.34, -0.95, 0.9);
     put(box(1.7, 1.12, 0.2, 0.08), wall, -0.75, 1.36, 0.2);
     put(box(1, 0.06, 0.05, 0.02), m.roof, -1.13, 2.13, 0.33, 0, 0, -0.58);

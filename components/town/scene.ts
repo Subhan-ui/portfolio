@@ -229,7 +229,7 @@ export function createScene(
     const lamp = material(c.ok, 0.4, 0, c.ok);
     assemble(group, (put) => {
       put(box(5.9, 0.16, 5.9, 0.5), m.pad);
-      put(box(2.05, 0.09, 1.1, 0.12), m.dark, 1.74, 0.15, 2.22); // the tray for its queue
+      put(box(2.05, 0.09, 1.1, 0.12), m.dark, 1.66, 0.15, 2.33); // the tray for its queue
       SERVICE_BUILDINGS[id]({ put, wall, glass, m });
       put(column(0.05, 0.07, 0.5, 10), m.steel, -2.5, 0.15, 2.5);
     });
@@ -239,7 +239,7 @@ export function createScene(
     group.add(light);
     const kiosks = Array.from({ length: MAX_WORKERS }, (_, i) => {
       const kiosk = new THREE.Mesh(box(0.42, 0.52, 0.42, 0.1), material(c.accent, 0.45, 0, c.glow));
-      kiosk.position.set(-1.9 + i * 0.56, 0.15, 2.4);
+      kiosk.position.set(-2.03 + i * 0.5, 0.15, 2.4);
       kiosk.castShadow = true;
       group.add(kiosk);
       return kiosk;
@@ -394,9 +394,9 @@ export function createScene(
     let own: Vec | undefined;
 
     let n = 0;
-    const draw = (x: number, y: number, z: number, mine: boolean, tone: THREE.Color) => {
+    const draw = (x: number, y: number, z: number, mine: boolean, tone: THREE.Color, size = 1) => {
       helper.position.set(x, y, z);
-      helper.scale.setScalar(mine ? 1.35 : 1);
+      helper.scale.setScalar((mine ? 1.35 : 1) * size);
       helper.updateMatrix();
       parcels.setMatrixAt(n, helper.matrix);
       tapes.setMatrixAt(n, helper.matrix);
@@ -405,7 +405,9 @@ export function createScene(
     for (const p of sim.parcels) {
       if (p.inside) continue;
       if (n >= MAX_PARCELS) break;
-      draw(p.pos.x, p.pos.y, p.pos.z, p.order.mine, p.raw ? sourceColor[p.order.from] : parcelColor);
+      // A new parcel grows at the front of its source.
+      const size = p.raw && p.walk ? Math.min(1, 0.1 + p.walk.done * 1.4) : 1;
+      draw(p.pos.x, p.pos.y, p.pos.z, p.order.mine, p.raw ? sourceColor[p.order.from] : parcelColor, size);
       // Of the visitor's parcels, the one that ends up in the van is the one to follow.
       const onTheWay = p.to === "intake" || p.to === "orders" || p.to === "stock" || p.to === "ship";
       if (p.order === sim.mine && (onTheWay || !own)) own = p.pos;
@@ -425,7 +427,7 @@ export function createScene(
     parcels.count = tapes.count = n;
     parcels.instanceMatrix.needsUpdate = tapes.instanceMatrix.needsUpdate = true;
     if (parcels.instanceColor) parcels.instanceColor.needsUpdate = true;
-    ownLight.intensity = own ? 9 : 0;
+    ownLight.intensity += ((own ? 9 : 0) - ownLight.intensity) * ease(9);
     if (own) ownLight.position.set(own.x, own.y + 0.8, own.z);
 
     arrows.forEach(({ from, to }, i) => {
