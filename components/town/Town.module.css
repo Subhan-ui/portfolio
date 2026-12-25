@@ -17,12 +17,12 @@
   --dark: #101114;
   --shadow: #000;
 }
-:global(:root[data-look="green"]) .town {
-  --deep: #083027;
-  --quiet: #b9d3c8;
-  --rule: #2b6554;
-  --dark: #10211b;
-  --shadow: #04211a;
+:global(:root[data-look="teal"]) .town {
+  --deep: #053b40;
+  --quiet: #c3e0e3;
+  --rule: #2a7279;
+  --dark: #0b1f22;
+  --shadow: #00262a;
 }
 .town button:focus-visible {
   outline-color: #fff;

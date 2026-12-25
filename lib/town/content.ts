@@ -55,7 +55,12 @@ export const SERVICE_IDS = Object.keys(SERVICES) as ServiceId[];
 type Source = { name: string; about: string; /** Its part of the traffic. */ share: number; /** Of its parcels. */ color: string };
 /** Where orders come from. Two colours differ by look, so that none is close to the visitor's own parcel. */
 export const sources = (look: Look): Record<SourceId, Source> => ({
-  web: { name: "Website", share: 1, color: look === "green" ? "#ff8a70" : "#ffd23f", about: "Sends an order the moment a customer pays." },
+  web: {
+    name: "Website",
+    share: 1,
+    color: look === "teal" ? "#ff8a70" : "#ffd23f",
+    about: "Sends an order the moment a customer pays.",
+  },
   app: { name: "Mobile app", share: 0.8, color: "#b98aff", about: "May send an order again when a phone loses its signal." },
   market: {
     name: "Marketplace",
@@ -77,7 +82,7 @@ export const PLACE_IDS: PlaceId[] = [...SERVICE_IDS, ...SOURCE_IDS];
 export const isService = (id: string): id is ServiceId => id in SERVICES;
 
 /** The colour of the visitor's own parcel. */
-export const ownColor: Record<Look, string> = { blue: "coral", dark: "green", green: "amber" };
+export const ownColor: Record<Look, string> = { teal: "amber", blue: "coral", dark: "green" };
 
 export type StepId = ServiceId | "home";
 /** What happens to an order, in the order in which it is shown. */

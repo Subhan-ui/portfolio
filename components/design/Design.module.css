@@ -27,17 +27,19 @@
   --ok: #7ee2b0;
   --onstrong: #0e0f11;
 }
-:global(:root[data-look="green"]) .playground {
-  --board: #072a24;
-  --dots: #1c5043;
-  --card: #0e3d34;
-  --edge: #2b6b5b;
-  --panel: #0a332b;
-  --quiet: #acd0c4;
-  --wire: #256253;
-  --read: #ffc65c;
-  --ok: #7fe0b4;
-  --hot: #ff8f78;
+:global(:root[data-look="teal"]) .playground {
+  --board: #062b30;
+  --dots: #1d4a50;
+  --card: #0e3c42;
+  --edge: #2f6a71;
+  --panel: #0a343a;
+  --quiet: #b5d6d9;
+  --wire: #28606a;
+  --read: #8fdbe3;
+  --write: #fff;
+  --ok: #6fe3b0;
+  --hot: #fdc76a;
+  --onstrong: #fff;
 }
 .playground input {
   font: inherit;

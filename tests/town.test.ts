@@ -7,7 +7,7 @@ import { Simulation } from "../lib/town/simulation.ts";
 /** The same numbers each time. */
 function town() {
   let seed = 7;
-  return new Simulation("blue", () => (seed = (seed * 16807) % 2147483647) / 2147483647);
+  return new Simulation("teal", () => (seed = (seed * 16807) % 2147483647) / 2147483647);
 }
 const run = (s: Simulation, seconds: number) => {
   for (let i = 0; i < seconds * 30; i++) s.tick(1 / 30);

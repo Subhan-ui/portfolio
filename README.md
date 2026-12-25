@@ -21,7 +21,7 @@ npm run dev:backend    # the site, plus a stand-in for Vercel Queues
 | What | Where |
 | --- | --- |
 | All words, projects, jobs and skills | `lib/content.ts` |
-| The look: `blue`, `dark` or `green` | `lib/look.ts`, one word |
+| The look: `teal`, `blue` or `dark` | `lib/look.ts`, one word |
 | The CV behind every "Download CV" | `public/Subhan-Shoukat-CV.pdf` |
 | Icons for skills | `public/skills.svg`, one symbol for each tool |
 | The five product screens | `components/models/` |

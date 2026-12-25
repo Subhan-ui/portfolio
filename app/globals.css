@@ -27,16 +27,18 @@
     --accent: #7ee2b0;
     --onaccent: #0e0f11;
   }
-  :root[data-look="green"] {
-    --ink: #10211b;
-    --soft: #edf3f0;
-    --mute: #4b5e56;
-    --line: #c9d8d1;
-    --field: #125244;
-    --pale: #c3dbd1;
-    --strong: #125244;
-    --accent: #ffb429;
-    --onaccent: #10211b;
+  :root[data-look="teal"] {
+    --page: #fff;
+    --ink: #0b1f22;
+    --soft: #ebf3f4;
+    --mute: #41575a;
+    --line: #c8dbdd;
+    --field: #02555c;
+    --onfield: #fff;
+    --pale: #cde5e7;
+    --strong: #02555c;
+    --accent: #febc37;
+    --onaccent: #061617;
   }
 
   *,
