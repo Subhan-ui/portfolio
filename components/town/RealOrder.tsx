@@ -95,7 +95,7 @@ function text(o: State): string {
   const ms = Math.max(...done.map((s) => steps[s]!.ms));
   const again = done.filter((s) => steps[s]!.tries > 1);
   const retried = again.length ? ` ${SERVICES[again[0]].name} needed ${steps[again[0]]!.tries} tries.` : "";
-  return `All ${done.length} services done in ${(ms / 1000).toFixed(1)} s, and saved in MongoDB.${twice || retried}`;
+  return `All ${done.length} services done in ${ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`}, and saved in MongoDB.${twice || retried}`;
 }
 
 export default function RealOrder({ order }: { order: State }) {
