@@ -23,7 +23,8 @@ npm run dev:backend    # the site, plus a stand-in for Vercel Queues
 | All words, projects, jobs and skills | `lib/content.ts` |
 | The look: `teal`, `blue` or `dark` | `lib/look.ts`, one word |
 | The CV behind every "Download CV" | `public/Subhan-Shoukat-CV.pdf` |
-| Icons for skills | `public/skills.svg`, one symbol for each tool |
+| Icons for skills and WhatsApp | `public/skills.svg`, one symbol for each |
+| The WhatsApp number, and the words that show a message comes from the site | `profile` in `lib/content.ts` |
 | The five product screens | `components/models/` |
 | System design playground | `lib/design/` (words, model, search), `components/design/` |
 | 3D town | `lib/town/` (words, simulation), `components/town/` (Three.js, controls) |

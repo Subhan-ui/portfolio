@@ -7,6 +7,13 @@ export const profile = {
   email: "subhanshoukat1908@gmail.com",
   phone: "+92 316 8641908",
   phoneHref: "tel:+923168641908",
+  /** The number has its country code and digits only. */
+  whatsapp: "923168641908",
+  /** Already typed when a visitor writes, so that Subhan sees that it comes from here. The visitor finishes the WhatsApp line. */
+  firstWords: {
+    emailSubject: "Portfolio inquiry",
+    whatsapp: "Hi Subhan, I saw your portfolio and I'd like to talk to you about ",
+  },
   linkedin: "https://www.linkedin.com/in/subhan-shoukat-725aa0218",
   github: "https://github.com/Subhan-ui",
   cv: "/Subhan-Shoukat-CV.pdf",
