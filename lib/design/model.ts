@@ -283,19 +283,18 @@ export function create(kind: KindId, scale: number, units: Partial<Record<Unit, 
   return { kind, scale, ...BARE, ...KINDS[kind].core, ...units, broken: {} };
 }
 
-/** What a visitor sees on choosing a product. */
+/** 10,000 users a day. */
+const SMALL = 20;
+/** What a visitor sees on choosing a product: one of each part, which is enough to start with. */
 export function firstDesign(kind: KindId): Design {
-  const d = create(kind, KINDS[kind].scale, { server: 2, copies: 1, ...KINDS[kind].start });
+  const d = create(kind, SMALL, KINDS[kind].start);
   if (d.files) d.worker ||= 1;
-  if (d.search) fit(d, ["search"]);
   return d;
 }
-/** What a visitor sees on arriving. */
-export const showcase = (): Design => apply(create("ai", 64, { search: 1, live: 1, files: 1 }), "ideal");
 
 /** Where "Grow to 10M" starts: the same product and features, small. */
 export function seedling(d: Design): Design {
-  const s = create(d.kind, 20, { search: d.search ? 1 : 0, live: d.live ? 1 : 0, files: d.files });
+  const s = create(d.kind, SMALL, { search: d.search ? 1 : 0, live: d.live ? 1 : 0, files: d.files });
   if (s.files) s.worker ||= 1;
   return s;
 }

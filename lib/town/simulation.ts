@@ -36,6 +36,8 @@ export type Order = {
   at: number;
   /** How long after `at` each step was done, in seconds. */
   done: Partial<Record<StepId, number>>;
+  /** How long it waited in line for a step, in seconds. */
+  waited: Partial<Record<ServiceId, number>>;
 };
 export type Parcel = {
   order: Order;
@@ -46,6 +48,8 @@ export type Parcel = {
   walk?: Walk;
   /** Being worked on, out of sight. */
   inside: boolean;
+  /** When it joined the line. */
+  since: number;
   until: number;
 };
 export type Place = {
@@ -66,6 +70,10 @@ export const MAX_WORKERS = 4;
 /** With this many orders on the way the sources wait. */
 const FULL = 130;
 const JOB_SECONDS = 0.62;
+/** The town is this many times slower than the computers it shows. */
+const SLOWER = 100;
+/** Seconds in the town, as the milliseconds that they stand for. */
+export const realMs = (seconds: number) => Math.max(1, Math.round((seconds * 1000) / SLOWER));
 /** Orders a second, for each kind of day. */
 const RATES = [0.17, 0.55, 0.85];
 const PARCEL_SPEED = 6;
@@ -177,7 +185,7 @@ export class Simulation {
     const place = this.places[id];
     if (!isService(id) || place.workers >= MAX_WORKERS) return;
     place.workers++;
-    this.say(`${this.name(id)} now has ${place.workers} workers.`);
+    this.say(`${this.name(id)} now has ${place.workers} workers, so it handles ${place.workers} orders at once and its line gets shorter.`);
   }
 
   setTraffic(traffic: number) {
@@ -266,7 +274,15 @@ export class Simulation {
   }
 
   private addOrder(from: SourceId, mine: boolean): Order {
-    const order: Order = { id: ++this.placed, mine, from, home: Math.floor(this.random() * HOMES_Z.length), at: this.clock, done: {} };
+    const order: Order = {
+      id: ++this.placed,
+      mine,
+      from,
+      home: Math.floor(this.random() * HOMES_Z.length),
+      at: this.clock,
+      done: {},
+      waited: {},
+    };
     this.orders.add(order);
     if (mine) this.mine = order;
     this.places[from].lit = 1;
@@ -308,10 +324,11 @@ export class Simulation {
     if (before.x < x - EDGE) path.push(vec(x - EDGE, 0.16, z), vec(x - EDGE, 0.16, z + EDGE));
     else if (before.z < z) path.push(vec(x, 0.16, z - EDGE), vec(x + EDGE, 0.16, z - EDGE), vec(x + EDGE, 0.25, z + 2.1));
     if (before.z >= z) path.push(vec(x + 0.4, 0.25, z + EDGE));
-    const parcel: Parcel = { order, to, raw, pos: { ...path[0] }, inside: false, until: 0 };
+    const parcel: Parcel = { order, to, raw, pos: { ...path[0] }, inside: false, since: 0, until: 0 };
     this.parcels.push(parcel);
     walk(parcel, path, PARCEL_SPEED, () => {
       parcel.walk = undefined;
+      parcel.since = this.clock;
       this.places[to].queue.push(parcel);
     });
   }
@@ -320,11 +337,12 @@ export class Simulation {
     const place = this.places[id];
     const parcel = place.queue.shift()!;
     place.busy.push(parcel);
+    parcel.order.waited[id] ??= this.clock - parcel.since;
     const [x, z] = SPOTS[id];
     const [dx, dz] = DOORS[id];
     // Payments has steps in front of its door.
     const y = id === "pay" ? 0.55 : 0.25;
-    walk(parcel, [{ ...parcel.pos }, vec(x + dx, y, z + dz + 0.35), vec(x + dx, y, z + dz - 0.4)], 4, () => {
+    walk(parcel, [{ ...parcel.pos }, vec(x + dx, y, z + dz + 0.35), vec(x + dx, y, z + dz - 0.4)], 6, () => {
       parcel.walk = undefined;
       parcel.inside = true;
       parcel.until = this.clock + JOB_SECONDS;
@@ -349,7 +367,12 @@ export class Simulation {
     if (Object.keys(order.done).length < STEPS.length) return;
     this.finished++;
     this.orders.delete(order);
-    if (order === this.mine) this.say("Your parcel is at your door. Seven services handled it, each on its own.");
+    if (order === this.mine) {
+      const inLine = realMs(Object.values(order.waited).reduce((a, b) => a + b, 0));
+      this.say(
+        `Your parcel is at your door. In real time, seven services needed ${realMs(order.done.stats ?? 0)} ms, with ${inLine} ms in line.`,
+      );
+    }
   }
 
   /* ---------- vans ---------- */

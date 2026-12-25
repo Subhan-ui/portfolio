@@ -14,7 +14,6 @@ import {
   partText,
   people,
   seedling,
-  showcase,
   TAKEOVER_MS,
   type Action,
   type Advice,
@@ -80,7 +79,7 @@ function breakNote(d: System, part: PartId): string {
 }
 
 export default function Design() {
-  const [design, setDesign] = useState(showcase);
+  const [design, setDesign] = useState(() => firstDesign("ai"));
   const [past, setPast] = useState<System[]>([]);
   const [selected, setSelected] = useState<PartId>();
   const [peek, setPeek] = useState<Action>();

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Look } from "@/lib/look";
 import { EXPERIMENTS, isService, PLACE_IDS, SOURCE_IDS, STEPS, TRAFFIC, type Experiment, type PlaceId } from "@/lib/town/content";
-import { MAX_WORKERS, Simulation } from "@/lib/town/simulation";
+import { MAX_WORKERS, realMs, Simulation } from "@/lib/town/simulation";
 import RealOrder, { useRealOrder } from "./RealOrder";
 import type { Scene } from "./scene";
 import styles from "./Town.module.css";
@@ -22,13 +22,18 @@ function read(sim: Simulation) {
     service,
     on: place.on,
     waiting: service ? `${place.queue.length} waiting` : place.on ? "Sending orders" : "Closed",
-    workers: service ? `${place.workers} worker${place.workers > 1 ? "s" : ""}` : "",
+    workers: service ? `${place.workers} worker${place.workers > 1 ? "s" : ""}, ${place.workers} at once` : "",
     canGrow: service && place.workers < MAX_WORKERS,
     places: PLACE_IDS.map((id) => ({ id, name: sim.name(id), on: places[id].on, waiting: places[id].queue.length })),
     running: EXPERIMENTS.map(([id]) => sim.isRunning(id)),
     steps: STEPS.map(({ id, after }) => {
       const done = mine?.done[id];
-      if (done !== undefined) return { state: "done", note: `${done.toFixed(1)} s` };
+      if (mine && done !== undefined) {
+        if (id === "home") return { state: "done", note: "at your door" };
+        const took = done - (after ? mine.done[after]! : 0);
+        const waited = mine.waited[id] ?? 0;
+        return { state: "done", note: waited > took / 2 ? `${realMs(waited)} ms in line` : `${realMs(took)} ms` };
+      }
       if (!mine || (after && mine.done[after] === undefined)) return { state: "", note: "" };
       return { state: "next", note: id === "home" ? "on the road" : places[id].on ? "in line" : "waiting" };
     }),
@@ -211,7 +216,7 @@ export default function Town({ look, real }: { look: Look; real: boolean }) {
                 refresh();
               }}
             >
-              Add a worker
+              {view.service && !view.canGrow ? "4 is the most" : "Add a worker"}
             </button>
           </div>
         </div>
@@ -301,7 +306,8 @@ export default function Town({ look, real }: { look: Look; real: boolean }) {
         </dl>
       </div>
       <p className={styles.fine}>
-        This store, its services and its numbers are invented, and the town runs in your browser, slowed down so you can follow it.
+        This store, its services and its numbers are invented, and the town runs in your browser, 100 times slower than real computers so
+        you can follow it.
         {real && " Your own orders also go through this site’s real back end: Next.js, a queue and MongoDB."}
       </p>
     </div>

@@ -293,7 +293,6 @@
   justify-content: space-between;
   min-height: 1.5em;
   font-size: 15px;
-  font-variant-numeric: tabular-nums;
 }
 .two {
   display: grid;

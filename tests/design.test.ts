@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { KINDS, type KindId } from "../lib/design/content.ts";
-import { advise, apply, create, evaluate, firstDesign, people, showcase } from "../lib/design/model.ts";
+import { advise, apply, create, evaluate, firstDesign, people } from "../lib/design/model.ts";
 import { search } from "../lib/design/search.ts";
 
 const NOW = 1e12;
@@ -28,8 +28,16 @@ test("without a copy, breaking the database fails requests, and repairing it bri
 });
 
 test("the search understands problems, features and numbers", () => {
-  const d = showcase();
+  const d = apply(create("ai", 64, { search: 1, live: 1, files: 1 }), "ideal");
   for (const words of ["slow", "fraud", "uploads", "safe", "break the cache"]) assert.ok(search(d, words).length, words);
   assert.match(search(d, "5 million users")[0].id, /^users:/);
   assert.deepEqual(search(d, "zzzz"), []);
+});
+
+test("every product starts small, and holds", () => {
+  for (const kind of kinds) {
+    const m = evaluate(firstDesign(kind), NOW);
+    assert.ok(m.machines <= 4, `${kind} starts with ${m.machines} machines`);
+    assert.ok(m.failed < 0.0005, kind);
+  }
 });

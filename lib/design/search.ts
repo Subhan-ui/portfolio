@@ -16,19 +16,23 @@ export function effect(d: Design, action: Action): string {
   if (action.startsWith("users:"))
     return m.failed >= 0.0005 ? `${failures(m.failed)} of requests would fail` : `${time(m.ms)}, nothing fails`;
   const unit = action as Exclude<Offer["id"], keyof typeof PLANS>;
-  if (unit === "search" || unit === "live" || unit === "files") {
-    if (!d[unit]) return `+${count(machines, "machine")}`;
-    return unit === "files" ? "Already added" : `${count(d[unit], "machine")} now, add one`;
-  }
+  if ((unit === "search" || unit === "live" || unit === "files") && !d[unit])
+    return machines ? `+${count(machines, "machine")}` : "Runs on the workers";
   if (d[unit] >= MAX[unit]) return MAX[unit] === 1 ? "Already added" : "At its limit here";
   if (Math.abs(before.failed - m.failed) >= 0.0005) return `Failed requests ${failures(before.failed)} → ${failures(m.failed)}`;
   if (Math.abs(before.ms - m.ms) > Math.max(2, before.ms * 0.04)) return `Response ${time(before.ms)} → ${time(m.ms)}`;
   const load = LOAD[unit];
+  // A shard comes with its own copies, so it can cost several machines.
+  const cost = machines > 1 ? `${count(machines, "machine")} more, load` : "Load";
+  if (unit === "server" && d.server === 1) return "Covers for a broken one";
+  if (unit === "copies" && !d.copies) return "Keeps the data safe";
+  if (load && before.load[load] < 0.5) return "Not needed yet";
   if (load && before.load[load] - m.load[load] > 0.03 && before.load[load] < Infinity)
-    return `Load ${loadOf(before.load[load])} → ${loadOf(m.load[load])}`;
+    return `${cost} ${loadOf(before.load[load])} → ${loadOf(m.load[load])}`;
   if (unit === "cache" && before.load.db - m.load.db > 0.03) return `Database load ${loadOf(before.load.db)} → ${loadOf(m.load.db)}`;
-  if (unit === "cdn") return `Server load ${loadOf(before.load.server)} → ${loadOf(m.load.server)}`;
-  return unit === "copies" && !d.copies ? "Keeps the data safe" : "Little change right now";
+  if (unit === "cdn" && before.load.server - m.load.server > 0.03)
+    return `Server load ${loadOf(before.load.server)} → ${loadOf(m.load.server)}`;
+  return "Not needed yet";
 }
 
 /** An offer in this product's own words. */

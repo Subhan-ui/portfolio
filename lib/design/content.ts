@@ -48,9 +48,8 @@ export type Kind = {
   capacity: Partial<Record<Unit, number>>;
   /** Units that this product can't be without. */
   core: Partial<Record<Unit, number>>;
-  /** What the first design has, and its place on the slider. */
+  /** What the first design has. */
   start: Partial<Record<Unit, number>>;
-  scale: number;
   hint: string;
   parts: Partial<Record<PartId, PartText>>;
 };
@@ -76,7 +75,6 @@ export const KINDS: Record<KindId, Kind> = {
     capacity: { worker: 20, search: 200 },
     core: { worker: 1 },
     start: { search: 1 },
-    scale: 60,
     hint: "In an AI assistant almost all the work, and the wait, is the model writing answers.",
     parts: {
       worker: {
@@ -151,10 +149,9 @@ export const KINDS: Record<KindId, Kind> = {
     writeCost: 4,
     slow: 300,
     safe: true,
-    capacity: { worker: 100, search: 150 },
+    capacity: { worker: 100, search: 500 },
     core: {},
     start: { search: 1 },
-    scale: 76,
     hint: "In a payments system every write must be exact and safe, so the ledger does the hard work and a cache hardly helps.",
     parts: {
       db: {
@@ -226,7 +223,6 @@ export const KINDS: Record<KindId, Kind> = {
     capacity: { worker: 50, search: 600, live: 4000 },
     core: {},
     start: {},
-    scale: 58,
     hint: "In ride sharing most traffic is phones saying where they are. Only the latest position matters.",
     parts: {
       live: {
@@ -297,7 +293,6 @@ export const KINDS: Record<KindId, Kind> = {
     capacity: { worker: 25, search: 600 },
     core: {},
     start: { files: 1, live: 1 },
-    scale: 60,
     hint: "Video streaming sends huge files and has to convert every upload, which is slow work.",
     parts: {
       worker: {
