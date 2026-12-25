@@ -1,5 +1,5 @@
 import { configured, limits } from "./config.ts";
-import { addressMark, allow } from "./db.ts";
+import { allowAddress, type Limited } from "./db.ts";
 
 const MAX_BODY = 1000;
 
@@ -16,16 +16,15 @@ export async function receive<T>(request: Request, parse: (body: unknown) => T |
     message = parse(JSON.parse(body));
   } catch {}
   if (!message) return new Response("Not a valid message", { status: 400 });
-  return guard(async () => {
-    // Vercel sets this header itself, so a visitor can't choose it.
-    const mark = addressMark(request.headers.get("x-real-ip") ?? "");
-    if (!(await allow(mark, limits.requestsPerMinute, 120_000))) return new Response("Too many requests", { status: 429 });
-    return run(message);
-  });
+  return limited(request, "requests", limits.requestsPerMinute, () => run(message));
 }
 
+/** Runs only while the visitor's address is within its limit. */
+export const limited = (request: Request, what: Limited, limit: number, run: () => Promise<Response>) =>
+  guard(async () => ((await allowAddress(request, what, limit)) ? run() : new Response("Too many requests", { status: 429 })));
+
 /** A database or queue that can't be reached is a clear "not now", not a crash. */
-export async function guard(run: () => Promise<Response>) {
+async function guard(run: () => Promise<Response>) {
   try {
     return await run();
   } catch (e) {

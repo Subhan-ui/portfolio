@@ -16,6 +16,7 @@ export default function Page() {
       <main id="main">
         <Hero />
         <Work />
+        <Experience />
         <section className="band" id="design">
           <h2>Design a system that can grow</h2>
           <p className="sub">
@@ -32,7 +33,6 @@ export default function Page() {
           </p>
           <Town look={look} real={configured()} />
         </section>
-        <Experience />
         <Skills />
         <Contact />
       </main>

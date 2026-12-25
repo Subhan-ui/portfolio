@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { KINDS, type KindId } from "../lib/design/content.ts";
-import { advise, apply, create, evaluate, firstDesign, people } from "../lib/design/model.ts";
+import { advise, apply, create, evaluate, firstDesign, lineTime, people } from "../lib/design/model.ts";
 import { search } from "../lib/design/search.ts";
 
 const NOW = 1e12;
@@ -40,4 +40,20 @@ test("every product starts small, and holds", () => {
     assert.ok(m.machines <= 4, `${kind} starts with ${m.machines} machines`);
     assert.ok(m.failed < 0.0005, kind);
   }
+});
+
+test("a machine that isn't full makes nobody wait, and a full one does", () => {
+  // One server works on 40 requests of 20 ms at once.
+  assert.ok(lineTime(20, 0.5, 1, 2000) < 20.1);
+  assert.ok(lineTime(20, 0.98, 1, 2000) > 30);
+  assert.ok(lineTime(20, 0.9, 8, 2000) < lineTime(20, 0.9, 1, 2000));
+});
+
+test("a product that can't work without a part fails when it is down", () => {
+  const fails = (kind: KindId, part: "search" | "live" | "worker") => {
+    const d = create(kind, 40, { [part]: 1 });
+    return evaluate(apply({ ...d, [part]: 1 }, `break:${part}`, NOW), NOW + 60_000).failed;
+  };
+  assert.ok(fails("pay", "search") > 0.3);
+  assert.ok(fails("ride", "live") > 0.5);
 });

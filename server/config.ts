@@ -10,8 +10,11 @@ export const configured = () => !!process.env.MONGODB_URI;
  */
 export const limits = {
   ordersPerMonth: number("MAX_ORDERS_PER_MONTH", 10_000),
-  /** For one address. */
+  /** The rest is for one address, so that no script can use up the month for everyone. */
+  ordersPerDay: number("MAX_ORDERS_PER_DAY", 100),
   requestsPerMinute: number("MAX_REQUESTS_PER_MINUTE", 30),
+  /** The page asks at most about 40 times a minute how its order is doing. */
+  checksPerMinute: number("MAX_CHECKS_PER_MINUTE", 120),
 };
 
 /** Orders are deleted after a day. */

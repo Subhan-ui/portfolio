@@ -1,4 +1,5 @@
 .hero {
+  --focus: var(--accent);
   position: relative;
   background: var(--field);
   color: #fff;
@@ -33,6 +34,10 @@
 .lead strong {
   color: #fff;
   font-weight: 650;
+}
+.open {
+  margin-top: 20px;
+  color: var(--pale);
 }
 .pic {
   display: block;

@@ -33,6 +33,7 @@
   outline-offset: -4px;
 }
 .years [aria-pressed="true"] {
+  --focus: #fff;
   background: #14593a;
   color: #fff;
 }

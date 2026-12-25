@@ -154,6 +154,17 @@ export class Simulation {
     return SERVICE_IDS.filter((id) => !this.places[id].on);
   }
 
+  /** Orders that wait for a step while nothing carries them there. The town never loses one, and this would show it. */
+  lost() {
+    const key = (order: Order, step: StepId) => `${order.id} ${step}`;
+    const coming = new Set(this.parcels.map((p) => key(p.order, p.to)));
+    for (const order of [...this.outbox, ...this.vans.flatMap((v) => v.load), ...this.drops.map((d) => d.order)])
+      coming.add(key(order, "home"));
+    const isLost = (o: Order) =>
+      STEPS.some(({ id, after }) => o.done[id] === undefined && (!after || o.done[after] !== undefined) && !coming.has(key(o, id)));
+    return [...this.orders].filter(isLost).length;
+  }
+
   /** Runs the town for a while before anyone sees it. */
   warmUp(seconds = 14) {
     for (let i = 0; i < 30 * seconds; i++) this.tick(1 / 30);

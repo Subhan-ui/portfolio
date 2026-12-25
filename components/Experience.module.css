@@ -50,6 +50,7 @@
   font-size: 15px;
 }
 .steps [aria-pressed="true"] {
+  --focus: var(--accent);
   background: var(--field);
   color: var(--onfield);
 }
@@ -57,6 +58,7 @@
   background: var(--accent);
 }
 :global(:root[data-look="dark"]) .steps [aria-pressed="true"] {
+  --focus: var(--onaccent);
   background: var(--accent);
   color: var(--onaccent);
 }

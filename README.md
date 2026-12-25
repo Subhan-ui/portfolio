@@ -39,11 +39,13 @@ A visitor's order in the town also goes through a real queue and database:
    Each job writes its step to MongoDB, then queues the next services.
 3. The page asks `GET /api/orders/[id]` until all seven steps are there.
 
-- **Nothing is lost.** The queue delivers a job until it is finished, also when the server dies in the middle.
+- **An order survives a crash.** The queue delivers a job again until it is finished, also when the server dies in the middle. It
+  keeps a job for one hour, so an outage longer than that would lose the orders in it.
 - **Nothing is counted twice.** Every write happens only if it hasn't happened yet. A second copy of an order stops at Intake.
 - **Switching a service off** makes its jobs fail for that visitor only. The queue tries again, for at most 30 seconds.
-- **Limits** keep it inside the free plans: 10,000 orders a month and 30 requests a minute from one address (`.env.example`).
-- **Privacy:** orders are invented and deleted after a day. Addresses are stored only as a mark that changes every minute.
+- **Limits** keep it inside the free plans: 10,000 orders a month. One address gets 100 orders a day, 30 messages a
+  minute and 120 status checks a minute (`.env.example`).
+- **Privacy:** orders are invented and deleted after a day. Addresses are stored only as marks that change every minute or day.
 
 Without `MONGODB_URI` the town runs in the browser only, and the page doesn't mention a back end.
 
@@ -54,6 +56,8 @@ npm run typecheck
 npm test               # the two playgrounds' models, search and messages
 docker compose up -d && npm run test:backend   # crashes, repeats, outages, limits, against a real MongoDB
 ```
+
+GitHub runs all of them for every pull request and on `main` (`.github/workflows/tests.yml`).
 
 ## Put it online on Vercel's free plan
 

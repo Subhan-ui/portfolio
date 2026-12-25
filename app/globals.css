@@ -13,6 +13,8 @@
     --strong: #2447d8;
     --accent: #ff6a4d;
     --onaccent: #0f1733;
+    /* The outline of whatever the keyboard is on. It must stand out from the background. */
+    --focus: var(--ink);
   }
   :root[data-look="dark"] {
     color-scheme: dark;
@@ -105,7 +107,7 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 3px solid var(--accent);
+    outline: 3px solid var(--focus);
     outline-offset: 3px;
   }
   [hidden] {
@@ -116,6 +118,7 @@
     padding: clamp(56px, 7.5vw, 104px) max(20px, calc((100% - 1240px) / 2), 3vw);
   }
   .field {
+    --focus: var(--accent);
     background: var(--field);
     color: var(--onfield);
   }
@@ -183,6 +186,10 @@
   }
 
   @media (max-width: 680px) {
+    html {
+      /* The header stays at the top. */
+      scroll-padding-top: 56px;
+    }
     body {
       font-size: 16.5px;
     }

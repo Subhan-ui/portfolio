@@ -26,8 +26,9 @@ export const profile = {
 export const hero = {
   who: "Full stack developer: Next.js, Node.js, AWS",
   title: "I design and build systems, from screen to server.",
-  lead: "Over 3 years, I’ve worked on",
+  lead: "In 3 years, I’ve worked on",
   fields: ["order management", "live streaming", "facial analysis", "emissions tracking", "AI tools"],
+  open: "Open to remote work and to relocating.",
 };
 
 export const results: [figure: string, meaning: string][] = [
@@ -60,7 +61,7 @@ export const projects = {
   inmind: {
     name: "InMind",
     about: "One dashboard for orders, stock, courier bookings and returns.",
-    part: "I designed and built its order and inventory system.",
+    part: "I designed the whole order and inventory architecture. I built inventory, Shopify sync, courier connections, the dashboard, and automatic order confirmation and courier booking.",
     tech: "Next.js, Node.js, Express, MongoDB, Redis, AWS SQS, Shopify APIs",
     link: { href: "https://inmind.work", label: "Visit InMind" },
   },
@@ -81,6 +82,8 @@ export const projects = {
 export type Job = {
   /** The name on the step. */
   short: string;
+  /** A third line on the step. */
+  note?: string;
   company: string;
   role: string;
   when: string;
@@ -104,6 +107,7 @@ export const jobs: Job[] = [
     ],
     points: [
       "Automatic order confirmation and courier booking",
+      "Shopify sync, courier connections and the dashboard",
       "Accurate stock with MongoDB change streams",
       "Role-based access, JWT logins and encrypted keys",
       "Unit tests, Docker and AWS",
@@ -111,6 +115,7 @@ export const jobs: Job[] = [
   },
   {
     short: "Saynt",
+    note: "Part-time",
     company: "Saynt Technologies",
     role: "MERN / Next.js Developer, part-time and remote",
     when: "Dec 2024 – Jul 2026",
@@ -175,5 +180,5 @@ export const skills = [
 
 export const contact = {
   title: "Let’s build the system your business will depend on.",
-  text: "Half a million+ orders a month already run on architecture I designed. I’m open to full stack and back-end roles, and email is the best way to reach me.",
+  text: "Half a million+ orders a month already run on architecture I designed. I’m open to full stack and back-end roles, remote or with relocation, and email is the best way to reach me.",
 };

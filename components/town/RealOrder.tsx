@@ -5,11 +5,19 @@ import { SERVICE_IDS, SERVICES, type ServiceId, type SourceId } from "@/lib/town
 import type { NewOrder, RealStatus, Switches } from "@/lib/town/real";
 import styles from "./RealOrder.module.css";
 
-type State = { is: "idle" | "sending" | "refused" | "slow" } | { is: "running" | "done"; status: RealStatus; off: ServiceId[] };
+type State = { is: "idle" | "sending" | "refused" | "unsure" | "slow" } | { is: "running" | "done"; status: RealStatus; off: ServiceId[] };
 
 const GIVE_UP_MS = 75_000;
+/** A connection that hangs counts as dropped. */
+const TIMEOUT_MS = 8000;
+const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const send = (method: "POST" | "PUT", path: string, body: NewOrder | Switches) =>
-  fetch(path, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  fetch(path, {
+    method,
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
 
 /** Sends the visitor's own orders through the real back end, and follows the last one. */
 export function useRealOrder(enabled: boolean) {
@@ -23,13 +31,20 @@ export function useRealOrder(enabled: boolean) {
   async function follow(id: string, twice: boolean, signal: AbortSignal) {
     const end = Date.now() + GIVE_UP_MS;
     for (let wait = 350; Date.now() < end; wait = Math.min(2000, wait * 1.35)) {
-      await new Promise((done) => setTimeout(done, wait));
+      await pause(wait);
       if (signal.aborted) return;
-      const answer = await fetch(`/api/orders/${id}`, { signal, cache: "no-store" });
-      // Not found: the first job hasn't run yet.
-      if (answer.status === 404) continue;
-      if (!answer.ok) break;
-      const status = (await answer.json()) as RealStatus;
+      let status: RealStatus;
+      try {
+        const answer = await fetch(`/api/orders/${id}`, {
+          signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
+          cache: "no-store",
+        });
+        // Not found means that the first job hasn't run yet. After any other failure the queue still has the order, so ask again.
+        if (!answer.ok) continue;
+        status = await answer.json();
+      } catch {
+        continue;
+      }
       const done = SERVICE_IDS.every((s) => status.steps[s]) && (!twice || status.repeats > 0);
       if (signal.aborted) return;
       setState({ is: done ? "done" : "running", status, off: off.current });
@@ -48,20 +63,18 @@ export function useRealOrder(enabled: boolean) {
       const { signal } = (following.current = new AbortController());
       setState({ is: "sending" });
       const id = crypto.randomUUID();
-      try {
-        const answer = await send("POST", "/api/orders", {
-          id,
-          visitor: visitor.current,
-          source,
-          off: switchedOff,
-          ...(twice && { twice }),
-        });
+      const order: NewOrder = { id, visitor: visitor.current, source, off: switchedOff, ...(twice && { twice }) };
+      // If the connection drops, the order may have arrived or not. It keeps its number, so sending it again is safe.
+      for (const wait of [0, 1000, 3000, 6000]) {
+        await pause(wait);
         if (signal.aborted) return;
+        const answer = await send("POST", "/api/orders", order).catch(() => undefined);
+        if (signal.aborted) return;
+        if (!answer) continue;
         if (!answer.ok) return setState({ is: "refused" });
-        await follow(id, twice, signal);
-      } catch {
-        if (!signal.aborted) setState({ is: "refused" });
+        return follow(id, twice, signal);
       }
+      setState({ is: "unsure" });
     },
     /** Tells the back end which services the visitor has switched off. Only matters while an order is on its way. */
     setOff(switchedOff: ServiceId[]) {
@@ -79,9 +92,11 @@ function text(o: State): string {
     case "sending":
       return "Sent to the queue.";
     case "refused":
-      return "The real back end is busy right now, so this order runs in your browser only.";
+      return "The real back end can’t take this order right now, so it runs in your browser only.";
     case "slow":
-      return "This is taking longer than usual. The order is safe in the queue.";
+      return "This is taking longer than usual. The queue has the order and keeps trying for an hour.";
+    case "unsure":
+      return "Your connection dropped, so the real back end may not have this order. It still runs in your browser.";
   }
   const { steps, repeats } = o.status;
   const done = SERVICE_IDS.filter((s) => steps[s]);

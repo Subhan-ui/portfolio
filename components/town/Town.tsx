@@ -13,6 +13,7 @@ function read(sim: Simulation) {
   const { selected, mine, places } = sim;
   const place = places[selected];
   const service = isService(selected);
+  const lost = sim.lost();
   return {
     message: sim.message,
     traffic: sim.traffic,
@@ -39,9 +40,9 @@ function read(sim: Simulation) {
     }),
     placed: sim.placed,
     finished: sim.finished,
-    onTheWay: sim.orders.size,
+    onTheWay: sim.orders.size - lost,
     repeats: sim.repeats,
-    lost: sim.placed - sim.finished - sim.orders.size,
+    lost,
   };
 }
 
@@ -50,6 +51,8 @@ export default function Town({ look, real }: { look: Look; real: boolean }) {
   const [view, setView] = useState(() => read(sim));
   /** The picture: not there yet, drawn, or not possible in this browser. */
   const [picture, setPicture] = useState<"waiting" | "ready" | "none">("waiting");
+  const [paused, setPaused] = useState(false);
+  const stopped = useRef(false);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const customers = useRef<HTMLSpanElement>(null);
@@ -59,6 +62,10 @@ export default function Town({ look, real }: { look: Look; real: boolean }) {
   const order = useRealOrder(real);
 
   const refresh = () => setView(read(sim));
+  const pause = (on: boolean) => {
+    stopped.current = on;
+    setPaused(on);
+  };
   const choose = (id: PlaceId) => {
     sim.selected = id;
     scene.current?.lookAt(id);
@@ -73,13 +80,15 @@ export default function Town({ look, real }: { look: Look; real: boolean }) {
     let visible = false;
     let closed = false;
     sim.warmUp();
+    // Whoever asked for less motion starts it themselves.
+    pause(matchMedia("(prefers-reduced-motion: reduce)").matches);
 
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       if (!visible || document.hidden) return;
-      sim.tick(dt);
+      if (!stopped.current) sim.tick(dt);
       scene.current?.frame(dt);
       if (now - shown < 100) return;
       shown = now;
@@ -128,6 +137,7 @@ export default function Town({ look, real }: { look: Look; real: boolean }) {
   }, [sim, look]);
 
   const place = () => {
+    pause(false);
     const from = sim.placeOrder();
     order.place(from, sim.off());
     refresh();
@@ -138,6 +148,7 @@ export default function Town({ look, real }: { look: Look; real: boolean }) {
     refresh();
   };
   const experiment = (id: Experiment) => {
+    pause(false);
     scene.current?.home();
     sim.experiment(id);
     if (id === "twice") order.place("market", [], true);
@@ -148,6 +159,9 @@ export default function Town({ look, real }: { look: Look; real: boolean }) {
   return (
     <div className={styles.town}>
       <div className={styles.play}>
+        <p className={styles.now} aria-live="polite">
+          {paused ? "The town is paused. Press Play to let the parcels move." : view.message}
+        </p>
         <div className={`${styles.stage} ${styles[picture]}`} ref={stage}>
           <canvas
             ref={canvas}
@@ -155,6 +169,9 @@ export default function Town({ look, real }: { look: Look; real: boolean }) {
             aria-label="A 3D miniature town where each building is a service. Parcels carry orders between them."
           />
           <div className={styles.zoom}>
+            <button className={styles.pause} onClick={() => pause(!paused)}>
+              {paused ? "Play" : "Pause"}
+            </button>
             <button className={styles.whole} onClick={() => scene.current?.home()}>
               Whole view
             </button>
@@ -193,9 +210,6 @@ export default function Town({ look, real }: { look: Look; real: boolean }) {
               You
             </span>
           </div>
-          <p className={styles.now} aria-live="polite">
-            {view.message}
-          </p>
         </div>
 
         <div className={styles.info}>

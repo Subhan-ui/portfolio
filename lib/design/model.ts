@@ -52,8 +52,12 @@ export const working = (d: Design, unit: "server" | "worker" | "search" | "live"
 
 export const dbMachines = (d: Design) => d.shards * (1 + d.copies);
 
-/** Average time in a line served by c machines (Sakasegawa's approximation). Past its capacity the line keeps growing. */
-function lineTime(job: number, load: number, c: number) {
+/**
+ * Average time in ms for a job, with its wait in line. A machine that takes 20 ms for a request and handles 2,000 a second
+ * works on 40 at once, so that many places serve the line (Sakasegawa's approximation). Past its capacity the line keeps growing.
+ */
+export function lineTime(job: number, load: number, machines: number, perSecond: number) {
+  const c = machines * Math.max(1, (perSecond * job) / 1000);
   const r = Math.min(load, 0.985);
   return job * (1 + r ** (Math.sqrt(2 * (c + 1)) - 1) / (c * (1 - r))) + (load > 1 ? Math.min(2500, (load - 1) * 1500) : 0);
 }
@@ -130,10 +134,10 @@ export function evaluate(d: Design, now = Date.now()) {
     (refused(live) * far) / total;
 
   // How long an answer takes.
-  const serverTime = servers ? lineTime(20, server, servers) : 3000;
-  const dbTime = lineTime(8, healthy, 1) * (1 - one) + lineTime(8, dbGone ? healthy : hurt, 1) * one;
-  const searchTime = d.search ? k.finds * lineTime(25, Math.min(search, 9), Math.max(1, working(d, "search"))) : 0;
-  const waitTime = k.wait ? lineTime(k.wait, Math.min(worker, 9), Math.max(1, working(d, "worker"))) : 0;
+  const serverTime = servers ? lineTime(20, server, servers, capacity(d, "server")) : 3000;
+  const dbTime = lineTime(8, healthy, 1, dbCapacity) * (1 - one) + lineTime(8, dbGone ? healthy : hurt, 1, dbCapacity) * one;
+  const searchTime = d.search ? k.finds * lineTime(25, Math.min(search, 9), Math.max(1, working(d, "search")), capacity(d, "search")) : 0;
+  const waitTime = k.wait ? lineTime(k.wait, Math.min(worker, 9), Math.max(1, working(d, "worker")), capacity(d, "worker")) : 0;
   const ms = Math.min(9000, 30 + serverTime + toDb * dbTime + (1 - toDb) + searchTime + waitTime);
 
   return {
@@ -187,7 +191,7 @@ export function advise(d: Design, m = evaluate(d)): Advice | undefined {
     const why =
       load.server > 1
         ? `The servers get ${load.server >= 1.95 ? `${load.server.toFixed(1)} times` : `${percent(load.server)} of`} the work they can handle.`
-        : `The servers are ${percent(load.server)} busy, and waiting grows fast from here.`;
+        : `The servers are ${percent(load.server)} busy, with little room for a sudden rise.`;
     if (!d.cdn && m.origin * 0.5 > m.work * 0.25)
       return step("cdn", why, "Much of it is images and files, so let a content delivery network (CDN) send those.");
     if (!d.worker && m.jobs * k.jobCost > m.work * 0.25)

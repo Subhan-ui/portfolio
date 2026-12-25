@@ -11,6 +11,8 @@ type PartText = {
   line?: string;
   about: string;
   tradeoff: string;
+  /** What users notice when all of it is down. */
+  without?: string;
   /** How the list offers this part, if this product has its own words for it. */
   offer?: { name: string; line: string; words: string };
 };
@@ -81,6 +83,7 @@ export const KINDS: Record<KindId, Kind> = {
         name: "Model servers",
         about: "Run the AI model. Each one here has several GPUs and handles about 20 answers a second.",
         tradeoff: "Trade-off: GPUs are expensive, so you want them busy, but a full one makes people wait.",
+        without: "Nobody gets an answer.",
         offer: {
           name: "More model servers",
           line: "Shorter waits for each answer.",
@@ -96,6 +99,7 @@ export const KINDS: Record<KindId, Kind> = {
         name: "Vector search",
         about: "Finds the passages that match the meaning of a question, so the model can answer from real documents.",
         tradeoff: "Trade-off: a wrong passage leads to a confident wrong answer.",
+        without: "Questions about documents fail. The rest still works.",
         offer: {
           name: "Answers from documents",
           line: "Vector search finds the right passages.",
@@ -106,6 +110,7 @@ export const KINDS: Record<KindId, Kind> = {
         name: "Live answers",
         about: "Sends each word to the user as the model writes it.",
         tradeoff: "Trade-off: every answer keeps a connection open until it ends.",
+        without: "Answers that are being written stop halfway.",
         offer: {
           name: "Word by word answers",
           line: "People read while the model writes.",
@@ -178,6 +183,7 @@ export const KINDS: Record<KindId, Kind> = {
         name: "Fraud check",
         about: "Scores every payment before the money moves.",
         tradeoff: "Trade-off: too strict blocks real customers, too loose lets fraud through.",
+        without: "Payments can’t be checked, so they fail.",
         offer: {
           name: "Fraud check",
           line: "Scores each payment before it moves.",
@@ -188,6 +194,7 @@ export const KINDS: Record<KindId, Kind> = {
         name: "Instant alerts",
         about: "Tells people the moment money arrives or leaves.",
         tradeoff: "Trade-off: alerts can arrive twice, so each one needs an id.",
+        without: "People get no alerts. Payments still go through.",
         offer: {
           name: "Instant alerts",
           line: "Tells people when money moves.",
@@ -229,6 +236,7 @@ export const KINDS: Record<KindId, Kind> = {
         name: "Live locations",
         about: "Keeps the latest position of every car and rider in memory, so the database never sees them.",
         tradeoff: "Trade-off: positions are lost in a crash, but new ones arrive within seconds.",
+        without: "The app no longer knows where anyone is.",
         offer: {
           name: "Live locations",
           line: "Keeps moving positions in memory.",
@@ -239,6 +247,7 @@ export const KINDS: Record<KindId, Kind> = {
         name: "Driver finder",
         about: "Splits the map into small cells to find the nearest free drivers quickly.",
         tradeoff: "Trade-off: busy city cells need splitting further than empty ones.",
+        without: "Riders can’t find a driver.",
         offer: {
           name: "Find nearby drivers",
           line: "Searches the map in small cells.",
@@ -309,6 +318,7 @@ export const KINDS: Record<KindId, Kind> = {
         name: "Suggestions",
         about: "Picks what each person is likely to watch next.",
         tradeoff: "Trade-off: showing only safe picks makes everything look the same.",
+        without: "Pages lose their suggestions. Videos still play.",
         offer: {
           name: "Suggestions",
           line: "Picks what to watch next.",
@@ -319,6 +329,7 @@ export const KINDS: Record<KindId, Kind> = {
         name: "Live chat",
         about: "Holds an open connection to each viewer and passes messages on at once.",
         tradeoff: "Trade-off: open connections use memory even when nobody is typing.",
+        without: "Chat messages fail. Videos still play.",
         offer: {
           name: "Live chat",
           line: "Viewers talk while they watch.",

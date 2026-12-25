@@ -36,6 +36,8 @@
 }
 
 .play {
+  --now: 46px;
+  --stage: 572px;
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -82,6 +84,9 @@
 .traffic button + button {
   border-left: 1px solid var(--quiet);
 }
+.town .traffic [aria-pressed="true"]:focus-visible {
+  outline-color: var(--dark);
+}
 .traffic [aria-pressed="true"] {
   background: #fff;
   color: var(--dark);
@@ -121,7 +126,7 @@
 /* the town */
 .stage {
   position: relative;
-  height: 610px;
+  height: var(--stage);
   overflow: hidden;
   border-radius: 14px;
   background: var(--field);
@@ -155,7 +160,8 @@
   font-size: 21px;
   line-height: 1;
 }
-.zoom .whole {
+.zoom .whole,
+.zoom .pause {
   width: auto;
   padding: 0 12px;
   font-size: 14px;
@@ -164,14 +170,9 @@
   outline-offset: -4px;
 }
 .now {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  right: 0;
-  width: fit-content;
-  max-width: min(400px, 42%);
-  min-height: 44px;
-  padding: 12px 16px;
+  /* Always as tall as its longest text, so nothing below it moves. */
+  height: var(--now);
+  padding: 11px 16px;
   border-radius: 12px;
   background: var(--deep);
   font-size: 16px;
@@ -192,6 +193,12 @@
   font-size: 14px;
   font-weight: 620;
   white-space: nowrap;
+}
+/* Labels lie on the light town as well as on the dark field. */
+.town .label:focus-visible {
+  outline-color: var(--dark);
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px #fff;
 }
 .label b {
   display: inline-block;
@@ -262,7 +269,7 @@
   padding: 0 16px;
 }
 .none .sign,
-.none .zoom {
+.none .zoom :not(.pause) {
   display: none;
 }
 
@@ -271,7 +278,8 @@
   position: absolute;
   z-index: 3;
   left: 0;
-  top: 400px;
+  /* at the bottom of the town */
+  top: calc(var(--now) + 14px + var(--stage) - 210px);
   width: 292px;
   height: 210px;
   padding: 14px 16px;
@@ -460,11 +468,10 @@
   }
 }
 @container (min-width: 701px) and (max-width: 1000px) {
-  .stage {
-    height: 640px;
+  .play {
+    --now: 68px;
   }
   .info {
-    top: 430px;
     width: 270px;
   }
   .steps ol {
@@ -488,15 +495,12 @@
   .stage {
     order: 1;
     flex: none;
-    height: 450px;
+    height: 366px;
   }
   .now {
-    left: 0;
-    top: auto;
-    bottom: 0;
-    width: auto;
-    max-width: none;
+    order: 2;
     height: 84px;
+    margin-top: -4px;
     padding: 9px 12px;
     font-size: 15px;
   }
@@ -505,7 +509,7 @@
     bottom: auto;
   }
   .none .labels {
-    inset: 10px 0 90px;
+    inset: 50px 0 10px;
   }
   .info {
     position: static;

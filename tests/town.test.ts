@@ -12,7 +12,10 @@ function town() {
 const run = (s: Simulation, seconds: number) => {
   for (let i = 0; i < seconds * 30; i++) s.tick(1 / 30);
 };
-const noneLost = (s: Simulation) => assert.equal(s.finished + s.orders.size, s.placed);
+const noneLost = (s: Simulation) => {
+  assert.equal(s.lost(), 0);
+  assert.equal(s.finished + s.orders.size, s.placed);
+};
 
 test("the visitor's order passes every step", () => {
   const s = town();
@@ -35,6 +38,17 @@ test("no order is lost while services are off", () => {
   run(s, 240);
   noneLost(s);
   assert.ok(s.finished > 40);
+});
+
+test("an order whose parcel disappears counts as lost", () => {
+  const s = town();
+  s.toggle("stock");
+  s.placeOrder();
+  run(s, 20);
+  noneLost(s);
+  s.places.stock.queue.length = 0;
+  for (const p of s.parcels.filter((p) => p.to === "stock")) s.parcels.splice(s.parcels.indexOf(p), 1);
+  assert.ok(s.lost() > 0);
 });
 
 test("messages to the back end must have exactly the known shape", () => {

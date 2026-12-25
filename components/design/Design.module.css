@@ -98,6 +98,7 @@
   border-left: 1.5px solid var(--line);
 }
 .kinds [aria-pressed="true"] {
+  --focus: var(--onstrong);
   background: var(--strong);
   color: var(--onstrong);
 }
@@ -119,6 +120,7 @@
 
 /* the board and what stands around it */
 .app {
+  --focus: var(--accent);
   position: relative;
   display: grid;
   grid-template: auto 500px auto / minmax(0, 1fr) 316px;

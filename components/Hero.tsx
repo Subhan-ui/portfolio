@@ -26,10 +26,14 @@ export default function Hero() {
               <a className="btn go" href="#work">
                 See my work
               </a>
+              <a className="btn" href="#contact">
+                Contact me
+              </a>
               <a className="btn" href={profile.cv} download>
                 Download CV
               </a>
             </div>
+            <p className={styles.open}>{hero.open}</p>
           </div>
           <a className={styles.pic} href="#playground" aria-label="Go to the playground">
             {/* Already sized for phones and computers, so the image service has nothing to add. */}

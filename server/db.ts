@@ -55,8 +55,30 @@ export async function allow(name: string, limit: number, lifeMs: number) {
   return !!doc && doc.n <= limit;
 }
 
-/** A visitor's address is never stored, only a mark that changes every minute. */
-export function addressMark(address: string) {
-  const minute = Math.floor(Date.now() / 60_000);
-  return `address:${createHash("sha256").update(`${process.env.MONGODB_URI}:${minute}:${address}`).digest("base64url").slice(0, 22)}`;
+const MINUTE = 60_000;
+const DAY = 1440 * MINUTE;
+export type Limited = "orders" | "requests" | "checks";
+
+/**
+ * Counts one more request from an address and says whether that is still within the limit. The address is never stored, only a
+ * mark that changes with every minute or day.
+ */
+export function allowAddress(request: Request, what: Limited, limit: number) {
+  const window = what === "orders" ? DAY : MINUTE;
+  // Vercel sets this header itself, so a visitor can't choose it.
+  const address = network(request.headers.get("x-real-ip") ?? "");
+  const mark = createHash("sha256")
+    .update([process.env.MONGODB_URI, what, Math.floor(Date.now() / window), address].join())
+    .digest("base64url")
+    .slice(0, 22);
+  return allow(`${what}:${mark}`, limit, window + MINUTE);
+}
+
+/** One home gets a whole block of IPv6 addresses, so its first half counts as one. */
+export function network(address: string) {
+  if (!address.includes(":")) return address;
+  if (address.includes(".")) return address.slice(address.lastIndexOf(":") + 1);
+  const [head] = address.split("::");
+  const groups = head.split(":").filter(Boolean);
+  return Array.from({ length: 4 }, (_, i) => groups[i] ?? "0").join(":");
 }

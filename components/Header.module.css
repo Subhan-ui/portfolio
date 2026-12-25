@@ -6,6 +6,7 @@
   padding: 14px max(20px, calc((100% - 1240px) / 2), 3vw);
   background: var(--field);
   color: #fff;
+  --focus: var(--accent);
 }
 .nav b {
   font-size: 1.2rem;
@@ -35,8 +36,41 @@
     font-size: 15.5px;
   }
 }
+.menu {
+  display: none;
+}
 @media (max-width: 680px) {
-  .nav nav {
+  .nav {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    padding-block: 6px;
+    font-size: 17px;
+  }
+  .menu {
+    display: block;
+    min-height: 44px;
+    margin-right: -14px;
+    padding: 0 14px;
+    border: 0;
+    background: none;
+    font-weight: 650;
+  }
+  .nav nav,
+  .nav .cv {
     display: none;
+  }
+  .nav .open {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: grid;
+    gap: 0;
+    padding: 4px max(20px, 3vw) 14px;
+    background: var(--field);
+    box-shadow: 0 14px 20px #0003;
+  }
+  .nav .open a {
+    min-height: 48px;
+    border-top: 1px solid color-mix(in srgb, #fff 22%, transparent);
   }
 }

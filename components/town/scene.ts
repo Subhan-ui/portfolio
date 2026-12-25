@@ -563,7 +563,7 @@ export function createScene(
     fog.far = far + 110;
     aim();
     const heights = EDGE.map((p) => p.clone().project(camera).y);
-    shift = (Math.max(...heights) + Math.min(...heights)) / 2 - (w < NARROW ? 0.17 : 0);
+    shift = (Math.max(...heights) + Math.min(...heights)) / 2;
     zoom.now = before.zoom;
     angle.now = before.angle;
     at.copy(before.at);

@@ -7,11 +7,12 @@ import { enqueue, type Job } from "./queue.ts";
 /** A visitor has switched this service off. The queue delivers the job again later. */
 export class ServiceOff extends Error {}
 
-/** Takes an order. It is safe once the queue has it, so nothing is written before that. */
+/** Takes an order. It is safe once the queue has it, so the order isn't written before that. */
 export async function accept({ id, visitor, source, off, twice }: NewOrder) {
   const month = new Date().toISOString().slice(0, 7);
   if (!(await allow(`month:${month}`, limits.ordersPerMonth, 40 * 86_400_000))) return false;
-  if (off.length) await setSwitches({ visitor, off });
+  // Also when nothing is off: that ends an outage from the visitor's earlier order.
+  await setSwitches({ visitor, off });
   const job: Job = { service: "intake", order: id, visitor, source, placedAt: Date.now(), copy: 0 };
   await enqueue(job);
   if (twice) await enqueue({ ...job, copy: 1 });

@@ -32,6 +32,7 @@ export default function Experience() {
               >
                 <b>{job.short}</b>
                 <span>{job.when}</span>
+                {job.note && <span>{job.note}</span>}
               </button>
             ))
             .reverse()}

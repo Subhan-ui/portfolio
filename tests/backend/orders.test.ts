@@ -30,10 +30,11 @@ async function until(check: () => unknown, ms = 20_000) {
     if (Date.now() > end) throw new Error(`Timed out: ${check}`);
   }
 }
+const unlimited = { MAX_ORDERS_PER_DAY: "100000", MAX_REQUESTS_PER_MINUTE: "100000", MAX_CHECKS_PER_MINUTE: "100000" };
 async function start(env: Record<string, string> = {}) {
   running = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], {
     stdio: ["ignore", "ignore", process.env.LOG ? "inherit" : "ignore"],
-    env: { ...process.env, MONGODB_URI, QUEUE_URL: `http://127.0.0.1:${QUEUE}`, MAX_REQUESTS_PER_MINUTE: "100000", ...env },
+    env: { ...process.env, MONGODB_URI, QUEUE_URL: `http://127.0.0.1:${QUEUE}`, ...unlimited, ...env },
   });
   await until(async () => (await fetch(`${site}/robots.txt`)).ok);
 }
@@ -105,6 +106,16 @@ test("a service that is off gets its job when it is back on, and the rest goes o
   assert.ok((await status(o.id)).steps.pay!.tries > 1);
 });
 
+test("a new order with everything on ends the visitor's earlier outage", async () => {
+  const first = order(["stock"]);
+  await place(first);
+  await until(async () => (await status(first.id)).steps.pay);
+  const second = order([], { visitor: first.visitor, twice: true });
+  await place(second);
+  await until(async () => Object.keys((await status(second.id)).steps).length === SERVICE_IDS.length, 5000);
+  await finished(first.id);
+});
+
 test("one visitor's switches don't touch another visitor's order", async () => {
   const mine = order(["pay"]);
   const other = order();
@@ -151,8 +162,20 @@ test("the limits hold, and no address is stored", async () => {
   for (let i = 0; i < 9; i++) codes.push((await post("/api/orders", order(), "POST", { "x-real-ip": "203.0.113.9" })).status);
   // Nine requests can fall in two different minutes.
   assert.ok(codes.filter((c) => c === 202).length <= 6 && codes.includes(429), codes.join());
+
+  await stop();
+  await start({ MAX_ORDERS_PER_DAY: "3", MAX_CHECKS_PER_MINUTE: "5" });
+  const from = (last: number) => ({ "x-real-ip": `2001:db8:1:2::${last}` });
+  const daily = [];
+  for (let i = 0; i < 9; i++) daily.push((await post("/api/orders", order(), "POST", from(i))).status);
+  assert.ok(daily.filter((c) => c === 202).length <= 6 && daily.at(-1) === 429, daily.join());
+  assert.equal((await post("/api/orders", order(), "POST", { "x-real-ip": "203.0.113.10" })).status, 202);
+  const checks = [];
+  for (let i = 0; i < 11; i++) checks.push((await fetch(`${site}/api/orders/${crypto.randomUUID()}`, { headers: from(i) })).status);
+  assert.ok(checks.includes(404) && checks.includes(429), checks.join());
+
   const marks = await mongo.db().collection("counters").find().toArray();
-  assert.ok(!JSON.stringify(marks).includes("203.0.113.9"));
+  assert.ok(!JSON.stringify(marks).match(/203\.0\.113|2001:db8/));
 
   await stop();
   await start({ MAX_ORDERS_PER_MONTH: "0" });

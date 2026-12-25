@@ -50,7 +50,7 @@ function fixLabel(d: System, advice?: Advice) {
 }
 
 function breakNote(d: System, part: PartId): string {
-  const { name } = partText(d.kind, part);
+  const { name, without } = partText(d.kind, part);
   const lower = name.toLowerCase();
   const only = (part === "db" ? dbMachines(d) : d[part as Unit]) < 2;
   switch (part) {
@@ -63,16 +63,16 @@ function breakNote(d: System, part: PartId): string {
         : "One server is down. The load balancer sends its work to the others.";
     case "worker":
       return only
-        ? `The only machine for ${lower} is down. Work waits in line.`
+        ? `The only machine for ${lower} is down. ${without ?? "Work waits in line."}`
         : `One machine for ${lower} is down. Its work goes back in line.`;
     case "cache":
       return "The cache is gone, so every read now hits the database.";
     case "cdn":
       return "The CDN is down, so the servers send every file.";
     case "search":
-      return only ? `${name} is down. The rest still works.` : `${name} lost a machine. The others answer.`;
+      return only ? `${name} is down. ${without}` : `${name} lost a machine. The others answer.`;
     case "live":
-      return only ? `${name} stopped. The rest still works.` : `${name} lost a machine. Its users reconnect to the others.`;
+      return only ? `${name} is down. ${without}` : `${name} lost a machine. Its users reconnect to the others.`;
     default:
       return `${name}: storage is down. Uploads fail, the rest works.`;
   }
