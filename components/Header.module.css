@@ -1,0 +1,42 @@
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  align-items: center;
+  padding: 14px max(20px, calc((100% - 1240px) / 2), 3vw);
+  background: var(--field);
+  color: #fff;
+}
+.nav b {
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+  margin-right: auto;
+}
+.nav nav {
+  display: flex;
+  gap: inherit;
+}
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.nav a:hover {
+  text-decoration: underline;
+}
+.nav .cv {
+  font-weight: 650;
+  text-decoration: underline;
+}
+@media (max-width: 860px) {
+  .nav {
+    column-gap: 15px;
+    font-size: 15.5px;
+  }
+}
+@media (max-width: 680px) {
+  .nav nav {
+    display: none;
+  }
+}
