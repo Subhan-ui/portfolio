@@ -1,8 +1,7 @@
 import type { MetadataRoute } from "next";
 import { profile } from "@/lib/content";
 
-export const dynamic = "force-static";
-
+/** Built with the site, so the date is that of the latest update. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: `${profile.site}/`, changeFrequency: "monthly", priority: 1 }];
+  return [{ url: `${profile.site}/`, lastModified: new Date() }];
 }

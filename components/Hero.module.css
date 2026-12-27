@@ -1,0 +1,168 @@
+.hero {
+  position: relative;
+  background: var(--sky);
+}
+/* The town stays in place while the texts scroll over it, and leaves with the last one. */
+.behind {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.stage canvas,
+.stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stage canvas {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.ready canvas {
+  opacity: 1;
+}
+/* The still picture, for browsers without 3D, stands below the words. */
+.stage img {
+  top: 16%;
+  height: 84%;
+  object-position: 50% 0;
+}
+
+.open {
+  position: relative;
+  min-height: 100svh;
+  padding: calc(var(--header) + clamp(16px, 4.5vh, 56px)) var(--side) 0;
+}
+.open h1 {
+  font-size: clamp(2.6rem, 6.1vw, 6rem);
+  line-height: 1.02;
+}
+/* Each line comes up from behind its own edge. */
+.open h1 > span {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.1em;
+}
+.open h1 > span > span {
+  display: block;
+  animation: up 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.open h1 > span + span > span {
+  animation-delay: 0.09s;
+}
+@keyframes up {
+  from {
+    transform: translateY(112%);
+  }
+}
+.lead {
+  display: grid;
+  grid-template-columns: minmax(0, 34em) auto;
+  gap: 20px 48px;
+  justify-content: space-between;
+  margin-top: clamp(14px, 2.4vh, 26px);
+}
+.lead > p {
+  font-size: 1.2rem;
+  line-height: 1.45;
+}
+.lead div p {
+  margin-top: 10px;
+}
+.lead :global(.btn):not(:global(.go), :hover) {
+  background: var(--sky);
+}
+
+.stop {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: 110svh;
+  padding-inline: var(--side);
+  pointer-events: none;
+}
+.stop > div {
+  max-width: 27rem;
+  padding: 28px 30px 26px;
+  border-radius: 6px;
+  background: var(--page);
+  pointer-events: auto;
+}
+.stop p {
+  font-size: clamp(1.5rem, 2.3vw, 2.05rem);
+  font-weight: 600;
+  font-stretch: 108%;
+  line-height: 1.16;
+  letter-spacing: -0.015em;
+}
+.stop small {
+  display: block;
+  margin-top: 14px;
+  color: var(--mute);
+  font-size: 1rem;
+}
+
+@media (max-width: 1100px) {
+  .lead {
+    grid-template-columns: minmax(0, 38em);
+  }
+}
+/* The opposite of WIDE in Journey.tsx. */
+@media (max-width: 759px), (max-aspect-ratio: 9999/10000) {
+  .stop {
+    align-items: end;
+    padding-bottom: 14svh;
+  }
+  .stop > div {
+    padding: 20px 20px 18px;
+  }
+  .lead > p {
+    font-size: 1.08rem;
+  }
+  .stage img {
+    top: 40svh;
+    height: 60svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .open h1 > span > span {
+    animation: none;
+  }
+  .stage {
+    position: static;
+  }
+  .stage canvas {
+    height: 100svh;
+  }
+  .stage img {
+    height: 84svh;
+    top: 16svh;
+  }
+  .stop {
+    height: auto;
+    padding-block: 12px;
+  }
+  .stop:last-child {
+    padding-bottom: 64px;
+  }
+}
+/* The words leave room for the town. The CV is also in the menu and at the end of the page. */
+@media (max-width: 480px) {
+  .lead :global(.btn)[download] {
+    display: none;
+  }
+}
+@media (max-height: 760px) and (min-width: 760px) {
+  .open h1 {
+    font-size: clamp(2.6rem, 5vw, 4.6rem);
+  }
+}

@@ -1,0 +1,57 @@
+.contact {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 32px 48px;
+  align-items: center;
+  overflow: hidden;
+  background: var(--sky);
+}
+.contact h2 {
+  font-size: clamp(2.4rem, 5.4vw, 5rem);
+}
+.contact p {
+  max-width: 34em;
+  margin-top: 22px;
+  font-size: 1.2rem;
+}
+.mail {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 26px 0 16px;
+  font-size: clamp(1.15rem, 0.7rem + 2vw, 2rem);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.whatsapp {
+  gap: 9px;
+}
+.whatsapp svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-top: 18px;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.door {
+  align-self: center;
+  width: 100%;
+}
+@media (max-width: 900px) {
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .door {
+    width: min(100%, 460px);
+  }
+}

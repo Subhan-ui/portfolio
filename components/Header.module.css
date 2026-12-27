@@ -1,0 +1,84 @@
+.nav {
+  --bar: var(--sky);
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  height: var(--header);
+  padding-inline: var(--side);
+  /* Not quite opaque: Chrome cuts the bottom off a 3D canvas that passes under an opaque bar. */
+  background: color-mix(in srgb, var(--bar) 99.6%, transparent);
+  transition: background 0.3s;
+}
+.past {
+  --bar: var(--page);
+}
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.name {
+  font-size: 1.2rem;
+  font-weight: 650;
+  font-stretch: 108%;
+  white-space: nowrap;
+}
+.nav nav {
+  display: flex;
+  gap: 30px;
+}
+/* The line grows from the left under a link, and stays under the section in view. */
+.nav nav span {
+  padding-block: 3px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  transition: background-size 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nav nav a:hover span,
+.nav nav [aria-current] span {
+  background-size: 100% 2px;
+}
+.nav .cv {
+  font-weight: 650;
+}
+.menu {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .menu {
+    display: block;
+    min-height: 44px;
+    margin-right: -14px;
+    padding: 0 14px;
+    border: 0;
+    background: none;
+    font-weight: 650;
+  }
+  .nav nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: grid;
+    gap: 0;
+    padding: 4px var(--side) 20px;
+    background: inherit;
+    font-size: 1.5rem;
+    font-weight: 600;
+    clip-path: inset(0 0 100%);
+    visibility: hidden;
+    transition:
+      clip-path 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      visibility 0.35s;
+  }
+  .nav .open {
+    clip-path: inset(0);
+    visibility: visible;
+  }
+  .nav nav a {
+    min-height: 54px;
+  }
+}
