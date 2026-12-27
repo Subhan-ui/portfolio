@@ -722,4 +722,7 @@
   .numbers {
     white-space: nowrap;
   }
+  .tell p {
+    height: 8.6em;
+  }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { KINDS, PART_IDS, PLANS, type KindId, type PartId, type Unit } from "@/lib/design/content";
+import { KINDS, MAX, PART_IDS, PLANS, type KindId, type PartId, type Unit } from "@/lib/design/content";
 import { failures, longNumber, time } from "@/lib/design/format";
 import {
   advise,
@@ -78,6 +78,15 @@ function breakNote(d: System, part: PartId): string {
   }
 }
 
+const sameDesign = (a: System, b: System) =>
+  (Object.keys(a) as (keyof System)[]).every((key) => key === "broken" || a[key] === b[key]) &&
+  Object.keys(a.broken).join() === Object.keys(b.broken).join();
+function unchangedNote(action: Action) {
+  if (action.startsWith("users:")) return "It already has that many users.";
+  if (action in PLANS) return "The design is already like that.";
+  return MAX[action as Unit] === 1 ? "That is already in the design." : "That is as many as fit here.";
+}
+
 export default function Design() {
   const [design, setDesign] = useState(() => firstDesign("ai"));
   const [past, setPast] = useState<System[]>([]);
@@ -99,6 +108,8 @@ export default function Design() {
   const list = useRef<HTMLDivElement>(null);
   const grabbed = useRef<{ part: PartId; from: Point; offset: Point; moving: boolean }>(undefined);
   const suppressClick = useRef(false);
+  /** One move of the slider is one step back, however many values it passes. */
+  const sliding = useRef(false);
   const helped = useRef(new Set<string>());
 
   const result = evaluate(design);
@@ -110,7 +121,10 @@ export default function Design() {
 
   /* ---------- changes ---------- */
 
-  const remember = () => setPast((p) => [...p.slice(-59), { ...design, broken: {} }]);
+  const remember = () => {
+    sliding.current = false;
+    setPast((p) => [...p.slice(-59), design]);
+  };
   /** Shows a new design. Parts that weren't there start up first. */
   const change = (to: System) => {
     const now = Date.now();
@@ -127,11 +141,14 @@ export default function Design() {
   };
   const act = (action: Action) => {
     if (action.startsWith("break:")) return breakPart(action.slice(6) as PartId);
+    const to = apply(design, action);
+    // Nothing to undo then, so it only says why nothing happens.
+    if (sameDesign(to, design)) return setNote(unchangedNote(action));
     remember();
     if (action === "ideal") setNote(`Worked out for ${longNumber(people(design.scale))} users.`);
     else if (action in PLANS) setNote(`${PLANS[action as keyof typeof PLANS].name}, with ${longNumber(people(design.scale))} users.`);
-    else setNote(action === "files" && !design.files ? "Files get their own storage, and slow work goes through a queue." : "");
-    change(apply(design, action));
+    else setNote(action === "files" && !design.files ? "Files get their own storage and a queue." : "");
+    change(to);
   };
   const switchTo = (to: KindId) => {
     setGrowing(false);
@@ -195,6 +212,7 @@ export default function Design() {
   const undo = () => {
     const to = past.at(-1);
     if (!to) return;
+    sliding.current = false;
     setPast(past.slice(0, -1));
     setNote("");
     change(to);
@@ -308,7 +326,7 @@ export default function Design() {
       paint(ctx, latest.current, colors, css.fontFamily, still ? 0 : t / 1000);
     };
     frame = requestAnimationFrame(loop);
-    const watch = new IntersectionObserver(([e]) => (seen = e.isIntersecting));
+    const watch = new IntersectionObserver((all) => (seen = all.at(-1)!.isIntersecting));
     watch.observe(c);
     return () => {
       cancelAnimationFrame(frame);
@@ -392,9 +410,12 @@ export default function Design() {
             max={80}
             value={design.scale}
             aria-valuetext={`${users} daily users`}
+            onPointerDown={() => (sliding.current = false)}
             onChange={(e) => {
               setGrowing(false);
               setNote("");
+              if (!sliding.current) remember();
+              sliding.current = true;
               setDesign({ ...design, scale: +e.target.value });
             }}
           />
@@ -451,6 +472,7 @@ export default function Design() {
                   onPointerDown={onPointerDown(part)}
                   onPointerMove={onPointerMove}
                   onPointerUp={onPointerUp}
+                  onPointerCancel={onPointerUp}
                 />
               );
             })}

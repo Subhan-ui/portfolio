@@ -1,5 +1,6 @@
 import {
   DOORS,
+  HOMES_X,
   HOMES_Z,
   isService,
   PLACE_IDS,
@@ -61,8 +62,11 @@ export type Place = {
   done: number;
 };
 export type Van = { pos: Vec; load: Order[]; running: boolean; trip: number; walk?: Walk; leavesAt: number };
-/** A parcel on its way from a van to a door. */
+/** A parcel on its way from a van to a door. The visitor's own stays there until they order again. */
 export type Drop = { order: Order; t: number; place: number; from: Vec };
+
+/** What a service gets: the item itself on its way to a van, or only a note about the order. */
+export const carriesItem = (to: ServiceId) => to === "intake" || to === "orders" || to === "stock" || to === "ship";
 
 export const MAX_WORKERS = 4;
 /** With this many orders on the way the sources wait. */
@@ -77,6 +81,8 @@ const RATES = [0.17, 0.55, 0.85];
 const PARCEL_SPEED = 6;
 /** How far from the middle of a building parcels go round it. */
 const EDGE = 2.85;
+/** How long a parcel flies from the van to the door. */
+export const DROP_SECONDS = 0.5;
 const DEPOT: Vec = { x: 9.3, y: 0.05, z: -8.2 };
 
 const vec = (x: number, y: number, z: number): Vec => ({ x, y, z });
@@ -95,6 +101,10 @@ function slot(id: ServiceId, n: number): Vec {
   const i = Math.min(n, 31);
   return vec(x + 0.95 + (i % 4) * 0.47, 0.25 + Math.floor(i / 8) * 0.4, z + 2.1 + (Math.floor(i / 4) % 2) * 0.45);
 }
+
+/** Where a parcel lies at its door. The visitor's own lies beside them, in sight from every side. */
+export const doorSpot = ({ order, place }: Drop): Vec =>
+  vec(HOMES_X - 1.35, 0.32 + (place % 3) * 0.4, HOMES_Z[order.home] + 1.15 + (order.mine ? 0.5 : place > 2 ? 0.45 : 0));
 
 export class Simulation {
   clock = 0;
@@ -158,6 +168,24 @@ export class Simulation {
     const isLost = (o: Order) =>
       STEPS.some(({ id, after }) => o.done[id] === undefined && (!after || o.done[after] !== undefined) && !coming.has(key(o, id)));
     return [...this.orders].filter(isLost).length;
+  }
+
+  /**
+   * Where the visitor's own item is: on the road, in line, in a building, in a van or at their door. The notes that go to
+   * Payments, Messages and Reports are never it. Nothing once it has been at the door for a while.
+   */
+  whereIsMine(): { at: "road" | "van" | "door"; pos: Vec } | undefined {
+    const { mine } = this;
+    if (!mine) return;
+    const drop = this.drops.find((d) => d.order === mine);
+    if (drop) return drop.t < 4 ? { at: "door", pos: doorSpot(drop) } : undefined;
+    const van = this.vans.find((v) => v.load.includes(mine));
+    if (van) return { at: "van", pos: van.pos };
+    // Delivery has it, and no van is free yet.
+    if (mine.done.ship !== undefined) return { at: "van", pos: DEPOT };
+    const step = SERVICE_IDS.find((id) => carriesItem(id) && mine.done[id] === undefined);
+    const parcel = this.parcels.find((p) => p.order === mine && p.to === step);
+    return parcel && { at: "road", pos: parcel.pos };
   }
 
   /** Runs the town for a while before anyone sees it. */
@@ -363,20 +391,29 @@ export class Simulation {
     }
     this.places[id].done++;
     for (const next of SERVICES[id].next) this.send(id, next, order);
-    if (id === "ship") this.outbox.push(order);
+    if (id === "ship") {
+      this.outbox.push(order);
+      if (order === this.mine) this.say("Your parcel leaves in a van. Reports only gets a note that it was sent.");
+    }
     if (id === "msg") this.onMessage?.(order.mine);
     this.stepDone(order, id);
   }
 
   private stepDone(order: Order, step: StepId) {
     order.done[step] = this.clock - order.at;
-    if (Object.keys(order.done).length < STEPS.length) return;
-    this.finished++;
-    this.orders.delete(order);
-    if (order === this.mine) {
+    const all = Object.keys(order.done).length === STEPS.length;
+    if (all) {
+      this.finished++;
+      this.orders.delete(order);
+    }
+    if (order !== this.mine || order.done.home === undefined) return;
+    if (!all) {
+      const late = SERVICE_IDS.filter((id) => order.done[id] === undefined).map((id) => this.name(id));
+      if (step === "home") this.say(`Your parcel is at your door. Still to finish: ${late.join(", ")}.`);
+    } else {
       const inLine = realMs(Object.values(order.waited).reduce((a, b) => a + b, 0));
       this.say(
-        `Your parcel is at your door. In real time, seven services needed ${realMs(order.done.stats ?? 0)} ms, with ${inLine} ms in line.`,
+        `Your parcel is at your door. In real time, seven services needed ${realMs(Math.max(...SERVICE_IDS.map((id) => order.done[id]!)))} ms, with ${inLine} ms in line.`,
       );
     }
   }
@@ -427,11 +464,11 @@ export class Simulation {
     for (const drop of [...this.drops]) {
       const { order } = drop;
       drop.t += dt;
-      if (drop.t >= 0.5 && order.done.home === undefined) {
+      if (drop.t >= DROP_SECONDS && order.done.home === undefined) {
         this.joy[order.home] = order.mine ? 3 : 1.3;
         this.stepDone(order, "home");
       }
-      if (drop.t > (order.mine ? 4 : 2.4)) remove(this.drops, drop);
+      if (drop.t > (order.mine ? 4 : 2.4) && order !== this.mine) remove(this.drops, drop);
     }
     this.joy.forEach((j, i) => (this.joy[i] = Math.max(0, j - dt)));
   }
@@ -506,7 +543,9 @@ export class Simulation {
     if (off) text = `${this.name(off)} is off. ${waiting(off)} waiting, none lost.`;
     else if (this.orders.size >= FULL) text = "The town is full, so the sources slow down until the queues shrink. Add workers.";
     else if (waiting(worst) > 5) text = `${this.name(worst)} can't keep up: ${waiting(worst)} waiting. Give it another worker.`;
-    else if (this.mine && this.orders.has(this.mine)) text = "Yours is the big orange parcel.";
+    else if (this.mine && this.mine.done.home === undefined)
+      text =
+        this.mine.done.ship === undefined ? "Yours is the big orange parcel." : "Your parcel is in the van with the orange parcel on top.";
     this.say(text);
   }
 }

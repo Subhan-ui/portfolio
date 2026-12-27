@@ -13,7 +13,7 @@ import {
   STREET_X,
   type PlaceId,
 } from "@/lib/town/content";
-import { MAX_WORKERS, type Simulation, type Vec } from "@/lib/town/simulation";
+import { carriesItem, doorSpot, DROP_SECONDS, MAX_WORKERS, type Simulation, type Vec } from "@/lib/town/simulation";
 import { material, palette, SERVICE_BUILDINGS, SOURCE_BUILDINGS } from "./buildings";
 import { BROKEN, colorsFor } from "./colors";
 import { assemble, ball, box, column, prism } from "./shapes";
@@ -21,6 +21,8 @@ import { assemble, ball, box, column, prism } from "./shapes";
 const MAX_PARCELS = 420;
 /** Below this width the stage has the phone layout. */
 const NARROW = 700;
+/** How thick a note is, compared with a parcel. */
+const NOTE = 0.3;
 /** Where a scripted camera stands: what it looks at, how close, from which side and height, and how far the picture is moved. */
 export type Pose = { x: number; z: number; zoom: number; angle: number; height: number; right: number; down: number };
 const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -427,15 +429,18 @@ export async function createScene(
   const mixed = new THREE.Color();
   const helper = new THREE.Object3D();
 
-  /** Moves everything to where the simulation has it. Returns the visitor's own parcel, if it is in sight. */
+  /** Moves everything to where the simulation has it. Returns the place of the visitor's own item. */
   function paint(dt: number): Vec | undefined {
     const ease = (speed: number) => 1 - Math.exp(-dt * speed);
-    let own: Vec | undefined;
+    const mine = sim.whereIsMine();
+    let own = mine?.pos;
 
     let n = 0;
-    const draw = (x: number, y: number, z: number, mine: boolean, tone: THREE.Color, size = 1) => {
+    const draw = (x: number, y: number, z: number, mine: boolean, tone: THREE.Color, size = 1, note = false) => {
       helper.position.set(x, y, z);
-      helper.scale.setScalar((mine ? 1.35 : 1) * size);
+      helper.scale.setScalar((mine && !note ? 1.35 : 1) * size);
+      // A note is flat, so that nobody takes it for the parcel.
+      if (note) helper.scale.y *= NOTE;
       helper.updateMatrix();
       parcels.setMatrixAt(n, helper.matrix);
       tapes.setMatrixAt(n, helper.matrix);
@@ -446,23 +451,20 @@ export async function createScene(
       if (n >= MAX_PARCELS) break;
       // A new parcel grows at the front of its source.
       const size = p.raw && p.walk ? Math.min(1, 0.1 + p.walk.done * 1.4) : 1;
-      draw(p.pos.x, p.pos.y, p.pos.z, p.order.mine, p.raw ? sourceColor[p.order.from] : parcelColor, size);
-      // Of the visitor's parcels, the one that ends up in the van is the one to follow.
-      const onTheWay = p.to === "intake" || p.to === "orders" || p.to === "stock" || p.to === "ship";
-      if (p.order === sim.mine && (onTheWay || !own)) own = p.pos;
+      const note = !carriesItem(p.to);
+      const y = note ? 0.13 + (p.pos.y - 0.25) * NOTE : p.pos.y;
+      draw(p.pos.x, y, p.pos.z, p.order.mine, p.raw ? sourceColor[p.order.from] : parcelColor, size, note);
     }
     for (const d of sim.drops) {
       if (n >= MAX_PARCELS || d.t < 0) continue;
-      const t = Math.min(1, d.t / 0.5);
-      const to = {
-        x: HOMES_X - 1.35,
-        y: 0.32 + (d.place % 3) * 0.4,
-        z: HOMES_Z[d.order.home] + 1.15 + (d.place > 2 ? 0.45 : 0),
-      };
+      const t = Math.min(1, d.t / DROP_SECONDS);
+      const to = doorSpot(d);
       const mix = (a: number, b: number) => a + (b - a) * t;
       draw(mix(d.from.x, to.x), mix(d.from.y, to.y) + Math.sin(t * Math.PI) * 1.1, mix(d.from.z, to.z), d.order.mine, parcelColor);
-      if (d.order === sim.mine) own = to;
     }
+    // The visitor's parcel rides on top of its van, in plain sight.
+    for (const { load, pos } of sim.vans)
+      if (n < MAX_PARCELS && load.some((o) => o.mine)) draw(pos.x, pos.y + 1.1, pos.z, true, parcelColor);
     if (carried.size > 0.02 && n < MAX_PARCELS) {
       draw(carried.x, 0.25 + carried.van * 0.75, carried.z, true, parcelColor, carried.size * 1.25);
       own = { x: carried.x, y: 0.5, z: carried.z };
@@ -523,7 +525,6 @@ export async function createScene(
       group.rotation.y = drawn.facing;
       group.visible = drawn.size > 0.02;
       group.scale.setScalar(Math.max(0.01, drawn.size));
-      if (sim.mine && van.load.includes(sim.mine)) own = van.pos;
     });
     customers.forEach(({ body, armsUp, armsDown }, i) => {
       const joy = sim.joy[i];
@@ -562,7 +563,8 @@ export async function createScene(
   let shift = 0;
   let following = false;
   let closeUp = false;
-  let followed = sim.mine;
+  /** An order can be placed before the town is there, so it starts with none. */
+  let followed: typeof sim.mine;
 
   function aim() {
     const d = far / zoom.now;
@@ -634,7 +636,7 @@ export async function createScene(
       goal.set(Math.max(-14, Math.min(9, own.x)), 0.4, Math.max(-6, Math.min(6, own.z)));
       if (!closeUp) zoom.goal = small ? 2.1 : 1.7;
       closeUp = true;
-    } else if (following && sim.mine && !sim.orders.has(sim.mine)) {
+    } else if (following && !own) {
       following = closeUp = false;
       goal.copy(center);
       zoom.goal = 1;

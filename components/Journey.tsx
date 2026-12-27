@@ -118,7 +118,7 @@ export default function Journey() {
     makeRoom();
     setState("picture");
     let visible = true;
-    const seen = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    const seen = new IntersectionObserver((all) => (visible = all.at(-1)!.isIntersecting));
     seen.observe(box);
 
     const load = async () => {

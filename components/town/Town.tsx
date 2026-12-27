@@ -35,7 +35,9 @@ function read(sim: Simulation) {
         return { state: "done", note: waited > took / 2 ? `${realMs(waited)} ms in line` : `${realMs(took)} ms` };
       }
       if (!mine || (after && mine.done[after] === undefined)) return { state: "", note: "" };
-      return { state: "next", note: id === "home" ? "on the road" : places[id].on ? "in line" : "waiting" };
+      if (id === "home") return { state: "next", note: "on the road" };
+      const ahead = places[id].queue.findIndex((p) => p.order === mine);
+      return { state: "next", note: ahead > 0 ? `${ahead} ahead` : places[id].on ? "in line" : "waiting" };
     }),
     placed: sim.placed,
     finished: sim.finished,
@@ -45,6 +47,9 @@ function read(sim: Simulation) {
   };
 }
 
+/** Orders wait this long for the picture, so that nobody misses the start of their own. */
+const WAIT_MS = 10_000;
+
 export default function Town({ real }: { real: boolean }) {
   const [sim] = useState(() => new Simulation());
   const [view, setView] = useState(() => read(sim));
@@ -52,6 +57,7 @@ export default function Town({ real }: { real: boolean }) {
   const [picture, setPicture] = useState<"waiting" | "ready" | "none">("waiting");
   const [paused, setPaused] = useState(false);
   const stopped = useRef(false);
+  const play = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const customers = useRef<HTMLSpanElement>(null);
@@ -77,7 +83,11 @@ export default function Town({ real }: { real: boolean }) {
     let last = 0;
     let shown = 0;
     let visible = false;
+    let onScreen = false;
     let closed = false;
+    /** The picture can't be drawn here, so nothing waits for it. */
+    let without = false;
+    let waited = 0;
     sim.warmUp();
     // Whoever asked for less motion starts it themselves.
     pause(matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -87,8 +97,9 @@ export default function Town({ real }: { real: boolean }) {
       const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
       last = now;
       if (!visible || document.hidden) return;
-      if (!stopped.current) sim.tick(dt);
-      scene.current?.frame(dt);
+      waited += dt * 1000;
+      if (!stopped.current && (scene.current || without || waited > WAIT_MS)) sim.tick(dt);
+      if (onScreen) scene.current?.frame(dt);
       if (now - shown < 100) return;
       shown = now;
       setView((before) => {
@@ -98,13 +109,17 @@ export default function Town({ real }: { real: boolean }) {
     };
     frame = requestAnimationFrame(loop);
 
-    const seen = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-    seen.observe(box);
+    // The town goes on while any part of the playground is in view, such as the steps of the order. After a jump down the page
+    // one call can bring several entries, and only the last one is true now.
+    const seen = new IntersectionObserver((all) => (visible = all.at(-1)!.isIntersecting));
+    seen.observe(play.current!);
+    const drawn = new IntersectionObserver((all) => (onScreen = all.at(-1)!.isIntersecting));
+    drawn.observe(box);
 
     // Three.js is large, so it loads only when someone comes near.
     const near = new IntersectionObserver(
-      async ([e]) => {
-        if (!e.isIntersecting) return;
+      async (all) => {
+        if (!all.at(-1)!.isIntersecting) return;
         near.disconnect();
         try {
           const { createScene } = await import("./scene");
@@ -123,6 +138,7 @@ export default function Town({ real }: { real: boolean }) {
           made.frame(0);
           setPicture("ready");
         } catch {
+          without = true;
           if (!closed) setPicture("none");
         }
       },
@@ -134,14 +150,23 @@ export default function Town({ real }: { real: boolean }) {
       closed = true;
       cancelAnimationFrame(frame);
       seen.disconnect();
+      drawn.disconnect();
       near.disconnect();
       scene.current?.dispose();
       scene.current = undefined;
     };
   }, [sim]);
 
+  /** On a small screen the buttons can be far from the town. Brings it back into view. */
+  const showTown = () => {
+    const { top, bottom, height } = stage.current!.getBoundingClientRect();
+    if (Math.min(bottom, innerHeight) - Math.max(top, 0) > height / 2) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    stage.current!.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+  };
   const place = () => {
     pause(false);
+    showTown();
     const from = sim.placeOrder();
     order.place(from, sim.off());
     refresh();
@@ -153,6 +178,7 @@ export default function Town({ real }: { real: boolean }) {
   };
   const experiment = (id: Experiment) => {
     pause(false);
+    showTown();
     scene.current?.home();
     sim.experiment(id);
     if (id === "twice") order.place("market", [], true);
@@ -160,11 +186,16 @@ export default function Town({ real }: { real: boolean }) {
     refresh();
   };
 
+  let message = view.message;
+  if (paused) message = "The town is paused. Press Play to let the parcels move.";
+  else if (picture === "waiting" && view.steps[0].state === "next")
+    message = "The town is on its way. Your order starts as soon as it is here.";
+
   return (
     <div className={styles.town}>
-      <div className={styles.play}>
+      <div className={styles.play} ref={play}>
         <p className={styles.now} aria-live="polite">
-          {paused ? "The town is paused. Press Play to let the parcels move." : view.message}
+          {message}
         </p>
         <div className={`${styles.stage} ${styles[picture]}`} ref={stage}>
           <canvas
