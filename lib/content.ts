@@ -27,7 +27,7 @@ export const profile = {
 export const hero = {
   /** One line each. */
   title: ["I design and build systems,", "from screen to server."],
-  lead: "I’m a full stack developer working with Next.js, Node.js and AWS. In 3 years, I’ve worked on order management, live streaming, facial analysis, emissions tracking and AI tools.",
+  lead: "I’m Subhan Shoukat, a full stack developer working with Next.js, Node.js and AWS. In 3 years, I’ve worked on order management, live streaming, facial analysis, emissions tracking and AI tools.",
   open: "Based in Pakistan. Open to remote work and to relocating.",
 };
 
