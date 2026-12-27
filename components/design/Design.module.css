@@ -1,45 +1,20 @@
 .playground {
-  --board: #0f1a4a;
-  --dots: #2b3a82;
-  --card: #1a2763;
-  --edge: #3b4c9f;
-  --panel: #142057;
-  --quiet: #b9c4f2;
-  --wire: #34459a;
-  --read: #8db0ff;
+  --board: #0e1b33;
+  --dots: #2a3d63;
+  --card: #1b2c50;
+  --edge: #3c5487;
+  --panel: #14233f;
+  --quiet: #b9c8de;
+  --wire: #35507f;
+  --read: #8fc1f2;
   --write: #fff;
   --ok: #6fe3b0;
-  --hot: #ff8a70;
+  --hot: #ffb648;
   --onstrong: #fff;
+  --accent: #fff;
   container-type: inline-size;
   font-size: 16.5px;
   line-height: 1.5;
-}
-:global(:root[data-look="dark"]) .playground {
-  --board: #141518;
-  --dots: #30333a;
-  --card: #1f2125;
-  --edge: #3f434c;
-  --panel: #1a1c1f;
-  --quiet: #aeb3be;
-  --wire: #3f444e;
-  --read: #7ee2b0;
-  --ok: #7ee2b0;
-  --onstrong: #0e0f11;
-}
-:global(:root[data-look="teal"]) .playground {
-  --board: #062b30;
-  --dots: #1d4a50;
-  --card: #0e3c42;
-  --edge: #2f6a71;
-  --panel: #0a343a;
-  --quiet: #b5d6d9;
-  --wire: #28606a;
-  --read: #8fdbe3;
-  --write: #fff;
-  --ok: #6fe3b0;
-  --hot: #fdc76a;
-  --onstrong: #fff;
 }
 .playground input {
   font: inherit;
@@ -507,7 +482,7 @@
   gap: 8px;
 }
 .fine {
-  max-width: 66em;
+  max-width: 46em;
   margin-top: 14px;
   color: var(--mute);
   font-size: 14.5px;

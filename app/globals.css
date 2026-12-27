@@ -3,44 +3,24 @@
   :root {
     color-scheme: light;
     --page: #fff;
-    --ink: #0f1733;
-    --soft: #edf1fd;
-    --mute: #4c5679;
-    --line: #cdd6f0;
-    --field: #2447d8;
-    --onfield: #fff;
-    --pale: #d5deff;
-    --strong: #2447d8;
-    --accent: #ff6a4d;
-    --onaccent: #0f1733;
+    --ink: #0f1d33;
+    --soft: #e9f0f7;
+    --mute: #475872;
+    --line: #c9d6e4;
+    /* The first screen and the last one: daylight. */
+    --sky: #bcd3ea;
+    /* The playground's town at night. */
+    --field: #0e1b33;
+    --pale: #b9c8de;
+    --strong: var(--ink);
+    /* Orange belongs to the order that the visitor follows, and to the controls that send it. */
+    --accent: #ff5a26;
+    --onaccent: #0f1d33;
     /* The outline of whatever the keyboard is on. It must stand out from the background. */
     --focus: var(--ink);
-  }
-  :root[data-look="dark"] {
-    color-scheme: dark;
-    --page: #0e0f11;
-    --ink: #f2f3f5;
-    --soft: #1b1d21;
-    --mute: #aeb3be;
-    --line: #33363d;
-    --field: #17181b;
-    --pale: #b9bec9;
-    --strong: #7ee2b0;
-    --accent: #7ee2b0;
-    --onaccent: #0e0f11;
-  }
-  :root[data-look="teal"] {
-    --page: #fff;
-    --ink: #0b1f22;
-    --soft: #ebf3f4;
-    --mute: #41575a;
-    --line: #c8dbdd;
-    --field: #02555c;
-    --onfield: #fff;
-    --pale: #cde5e7;
-    --strong: #02555c;
-    --accent: #febc37;
-    --onaccent: #061617;
+    --header: 64px;
+    --side: max(20px, calc((100vw - 1360px) / 2), 4vw);
+    --out: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   *,
@@ -51,6 +31,8 @@
   }
   html {
     text-size-adjust: 100%;
+    /* The header stays at the top. */
+    scroll-padding-top: var(--header);
   }
   body {
     margin: 0;
@@ -61,6 +43,10 @@
       system-ui,
       sans-serif;
     overflow-x: clip;
+  }
+  ::selection {
+    background: var(--ink);
+    color: #fff;
   }
   h1,
   h2,
@@ -82,15 +68,20 @@
   h3 {
     line-height: 1.06;
     letter-spacing: -0.022em;
-    font-weight: 700;
+    font-weight: 600;
+    font-stretch: 112%;
     text-wrap: balance;
   }
   h2 {
-    font-size: clamp(2rem, 3.7vw, 3rem);
+    font-size: clamp(2.2rem, 4.6vw, 4rem);
   }
   h3 {
     font-size: 1.5rem;
     line-height: 1.15;
+  }
+  p,
+  li {
+    text-wrap: pretty;
   }
   a {
     color: inherit;
@@ -115,15 +106,12 @@
   }
 
   .band {
-    padding: clamp(56px, 7.5vw, 104px) max(20px, calc((100% - 1240px) / 2), 3vw);
+    padding: clamp(64px, 9vw, 128px) var(--side);
   }
   .field {
     --focus: var(--accent);
     background: var(--field);
-    color: var(--onfield);
-  }
-  .soft {
-    background: var(--soft);
+    color: #fff;
   }
   .intro {
     margin-top: 14px;
@@ -154,11 +142,26 @@
     background: none;
     font-weight: 650;
     text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background 0.2s,
+      color 0.2s,
+      scale 0.2s var(--out);
   }
-  .btn.go {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--onaccent);
+  .btn.go,
+  .btn:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .btn.go:hover {
+    background: #27426b;
+    border-color: #27426b;
+  }
+  /* Every button gives a little under the finger. */
+  button:not(:disabled):active,
+  .btn:active {
+    scale: 0.97;
   }
 
   .skip {
@@ -169,7 +172,7 @@
     padding: 12px 18px;
     border-radius: 8px;
     background: #fff;
-    color: #0f1733;
+    color: var(--ink);
   }
   .skip:focus {
     top: 12px;
@@ -180,16 +183,13 @@
     align-content: center;
     justify-items: start;
     gap: 22px;
+    background: var(--sky);
   }
   .missing h1 {
     font-size: clamp(2.7rem, 5vw, 4.4rem);
   }
 
   @media (max-width: 680px) {
-    html {
-      /* The header stays at the top. */
-      scroll-padding-top: 56px;
-    }
     body {
       font-size: 16.5px;
     }
@@ -200,7 +200,7 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    html {
+    html:not(.lenis) {
       scroll-behavior: smooth;
     }
   }

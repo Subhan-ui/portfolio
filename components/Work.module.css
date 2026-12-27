@@ -1,43 +1,88 @@
-.work {
-  padding-top: clamp(24px, 3vw, 40px);
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 40px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: clamp(64px, 9vw, 128px) var(--side) clamp(28px, 4vw, 56px);
 }
-.grid {
+.head p {
+  color: var(--mute);
+}
+.sheet {
+  --focus: currentColor;
+  overflow: clip;
+  background: var(--paper);
+  color: var(--ink);
+}
+.in {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 44px 28px;
-  margin-top: 44px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px 64px;
+  align-items: center;
+  padding: 48px var(--side);
 }
-.three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.words h3 {
+  font-size: clamp(2.6rem, 5vw, 4.8rem);
+  line-height: 1;
 }
-.project h3 {
-  font-size: 1.9rem;
+.words p {
+  max-width: 30em;
+  margin-top: 16px;
 }
-.project > p {
-  margin-top: 12px;
+.words .about {
+  margin-top: 20px;
+  font-size: 1.35rem;
+  line-height: 1.35;
 }
-.project .tech {
-  font-size: 15.5px;
-  color: var(--mute);
+.words .tech {
+  font-size: 1rem;
+  opacity: 0.78;
 }
-.note {
-  margin-top: 32px;
-  font-size: 15.5px;
-  color: var(--mute);
+.words :global(.btn) {
+  margin-top: 24px;
 }
-@media (max-width: 1100px) {
-  .three {
-    grid-template-columns: 1fr 1fr;
+.streamverse {
+  --paper: #10243d;
+  color: #fff;
+}
+.skinsync {
+  --paper: #f2dcd3;
+}
+.inmind {
+  --paper: #cfe0f1;
+}
+.khazra {
+  --paper: #17402f;
+  color: #fff;
+}
+.loza {
+  --paper: #e6ecf3;
+}
+
+@media (min-width: 1000px) {
+  .model {
+    zoom: 1.28;
   }
-  .three > :last-child {
-    grid-column: 1 / -1;
+}
+/* Also in Sheets.tsx. */
+@media (min-width: 1000px) and (min-height: 660px) and (prefers-reduced-motion: no-preference) {
+  .sheet {
+    position: sticky;
+    top: var(--header);
+  }
+  .in {
+    min-height: calc(100svh - var(--header));
   }
 }
-@media (max-width: 680px) {
-  .grid {
+@media (min-width: 1000px) and (max-height: 760px) {
+  .model {
+    zoom: 1.1;
+  }
+}
+@media (max-width: 999px) {
+  .in {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .three > :last-child {
-    grid-column: auto;
+    padding-block: 52px 44px;
   }
 }

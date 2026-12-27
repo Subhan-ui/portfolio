@@ -36,10 +36,10 @@ export default function StreamVerse() {
     >
       <div className={`${shared.phone} ${styles.phone}`}>
         <svg viewBox="0 0 150 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <rect width="150" height="300" fill="#4b2a8c" />
-          <path d="M0 220Q40 160 75 190T150 160V300H0z" fill="#8a4fd0" />
-          <path d="M0 256Q50 214 90 240T150 220V300H0z" fill="#f0719a" />
-          <circle cx="104" cy="96" r="24" fill="#ffd0a8" />
+          <rect width="150" height="300" fill="#1d4a6b" />
+          <path d="M0 220Q40 160 75 190T150 160V300H0z" fill="#2f6f9c" />
+          <path d="M0 256Q50 214 90 240T150 220V300H0z" fill="#e98a5b" />
+          <circle cx="104" cy="96" r="24" fill="#ffe0ad" />
         </svg>
         <span className={styles.tag}>{live ? `Live ${two(Math.floor(seconds / 60))}:${two(seconds % 60)}` : "Ready"}</span>
         <button

@@ -1,11 +1,8 @@
-/* The product screens keep their own colours in every look. */
+/* The product screens have their own colours. Work.module.css colours the sheet around them. */
 .shot {
   display: grid;
   place-items: center;
-  height: 410px;
-  margin-bottom: 22px;
-  overflow: hidden;
-  border-radius: 22px;
+  min-height: 410px;
   color: #101627;
   font-size: 14px;
   line-height: 1.35;

@@ -2,15 +2,14 @@
   grid-template-columns: auto auto auto;
   place-content: center;
   align-items: center;
-  background: #2a1650;
-  --focus: #ffb3c1;
+  --focus: #fff;
 }
 .stream .phone {
   position: relative;
   align-self: center;
   width: clamp(132px, 38vw, 168px);
   height: 320px;
-  background: #4b2a8c;
+  background: #1d4a6b;
   color: #fff;
 }
 .phone svg {
@@ -26,7 +25,7 @@
   padding: 4px 9px;
   border-radius: 6px;
   background: #fff;
-  color: #1d1036;
+  color: #0f1d33;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -35,7 +34,7 @@
   color: #fff;
 }
 .go {
-  --focus: #1d1036;
+  --focus: #0f1d33;
   position: absolute;
   left: 10px;
   right: 10px;
@@ -44,20 +43,20 @@
   border: 0;
   border-radius: 10px;
   background: #fff;
-  color: #1d1036;
+  color: #0f1d33;
   font-weight: 700;
 }
 .wires {
   width: clamp(34px, 7vw, 92px);
   height: 266px;
   fill: none;
-  stroke: #6d5794;
+  stroke: #48617f;
   stroke-width: 3;
 }
 .live .on {
-  stroke: #d9bcff;
+  stroke: #fff;
   stroke-dasharray: 9 7;
-  animation: flow 0.7s linear infinite;
+  animation: flow 0.9s linear infinite;
 }
 @keyframes flow {
   to {
@@ -79,7 +78,7 @@
   padding: 0 14px;
   border: 0;
   border-radius: 12px;
-  background: #4a3375;
+  background: #2a4463;
   color: #fff;
   font-weight: 600;
   line-height: 1.2;
@@ -90,7 +89,7 @@
   grid-row: 1 / 3;
   width: 14px;
   height: 14px;
-  border: 2px solid #cbb6ee;
+  border: 2px solid #a9c1dc;
   border-radius: 50%;
 }
 .platforms small {
@@ -100,11 +99,11 @@
 }
 .platforms [aria-pressed="true"] {
   background: #fff;
-  color: #1d1036;
+  color: #0f1d33;
 }
 .platforms [aria-pressed="true"]::before {
-  background: #8a4fd0;
-  border-color: #8a4fd0;
+  background: #2f6f9c;
+  border-color: #2f6f9c;
 }
 .live .platforms [aria-pressed="true"]::before {
   background: #e5203f;

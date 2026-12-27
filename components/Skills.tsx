@@ -4,7 +4,7 @@ import styles from "./Skills.module.css";
 
 export default function Skills() {
   return (
-    <section className="band soft" id="skills">
+    <section className="band" id="skills">
       <h2>Skills</h2>
       <p className="intro">The tools I use at each layer of a product, from the screen to the cloud.</p>
       <ol className={styles.stack}>

@@ -21,7 +21,9 @@ npm run dev:backend    # the site, plus a stand-in for Vercel Queues
 | What | Where |
 | --- | --- |
 | All words, projects, jobs and skills | `lib/content.ts` |
-| The look: `teal`, `blue` or `dark` | `lib/look.ts`, one word |
+| Colors, type and spacing | `app/globals.css`; the 3D town by day and by night: `components/town/colors.ts` |
+| The first screen's journey through the town | `components/Journey.tsx` (camera, timing), `lib/town/journey.ts` (the parcel's path) |
+| Projects that stack as you scroll | `components/Sheets.tsx`, `components/Work.tsx` |
 | The CV behind every "Download CV" | `public/Subhan-Shoukat-CV.pdf` |
 | Icons for skills and WhatsApp | `public/skills.svg`, one symbol for each |
 | The WhatsApp number, and the words that show a message comes from the site | `profile` in `lib/content.ts` |
@@ -29,6 +31,12 @@ npm run dev:backend    # the site, plus a stand-in for Vercel Queues
 | System design playground | `lib/design/` (words, model, search), `components/design/` |
 | 3D town | `lib/town/` (words, simulation), `components/town/` (Three.js, controls) |
 | Real back end | `server/`, `app/api/`, `vercel.json` |
+
+## Motion
+
+GSAP with ScrollTrigger ties the first screen to the scroll, and moves the parcel in Experience. Lenis smooths the mouse wheel only:
+touch, the keyboard and the scrollbar stay the browser's own. For visitors who ask their device for less motion, `lib/motion.ts` and
+the CSS leave all of it out, and the town is a still picture. Without WebGL the first screen shows `public/town-day.webp`.
 
 ## The real back end
 

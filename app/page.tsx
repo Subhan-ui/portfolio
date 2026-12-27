@@ -6,7 +6,6 @@ import Hero from "@/components/Hero";
 import Skills from "@/components/Skills";
 import Town from "@/components/town/Town";
 import Work from "@/components/Work";
-import { look } from "@/lib/look";
 import { configured } from "@/server/config";
 
 export default function Page() {
@@ -31,7 +30,7 @@ export default function Page() {
             Six sources send orders into one system, and vans bring the parcels to the people who ordered. Place an order and follow it to
             your door. Then switch a service off.
           </p>
-          <Town look={look} real={configured()} />
+          <Town real={configured()} />
         </section>
         <Skills />
         <Contact />

@@ -1,21 +1,20 @@
 .nav {
+  --bar: var(--sky);
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 28px;
   align-items: center;
-  padding: 14px max(20px, calc((100% - 1240px) / 2), 3vw);
-  background: var(--field);
-  color: #fff;
-  --focus: var(--accent);
+  justify-content: space-between;
+  gap: 20px;
+  height: var(--header);
+  padding-inline: var(--side);
+  /* Not quite opaque: Chrome cuts the bottom off a 3D canvas that passes under an opaque bar. */
+  background: color-mix(in srgb, var(--bar) 99.6%, transparent);
+  transition: background 0.3s;
 }
-.nav b {
-  font-size: 1.2rem;
-  letter-spacing: -0.01em;
-  margin-right: auto;
-}
-.nav nav {
-  display: flex;
-  gap: inherit;
+.past {
+  --bar: var(--page);
 }
 .nav a {
   display: inline-flex;
@@ -23,30 +22,34 @@
   min-height: 44px;
   text-decoration: none;
 }
-.nav a:hover {
-  text-decoration: underline;
+.name {
+  font-size: 1.2rem;
+  font-weight: 650;
+  font-stretch: 108%;
+  white-space: nowrap;
+}
+.nav nav {
+  display: flex;
+  gap: 30px;
+}
+/* The line grows from the left under a link, and stays under the section in view. */
+.nav nav span {
+  padding-block: 3px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  transition: background-size 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nav nav a:hover span,
+.nav nav [aria-current] span {
+  background-size: 100% 2px;
 }
 .nav .cv {
   font-weight: 650;
-  text-decoration: underline;
-}
-@media (max-width: 860px) {
-  .nav {
-    column-gap: 15px;
-    font-size: 15.5px;
-  }
 }
 .menu {
   display: none;
 }
-@media (max-width: 680px) {
-  .nav {
-    position: sticky;
-    z-index: 20;
-    top: 0;
-    padding-block: 6px;
-    font-size: 17px;
-  }
+
+@media (max-width: 860px) {
   .menu {
     display: block;
     min-height: 44px;
@@ -56,21 +59,26 @@
     background: none;
     font-weight: 650;
   }
-  .nav nav,
-  .nav .cv {
-    display: none;
-  }
-  .nav .open {
+  .nav nav {
     position: absolute;
     inset: 100% 0 auto;
     display: grid;
     gap: 0;
-    padding: 4px max(20px, 3vw) 14px;
-    background: var(--field);
-    box-shadow: 0 14px 20px #0003;
+    padding: 4px var(--side) 20px;
+    background: inherit;
+    font-size: 1.5rem;
+    font-weight: 600;
+    clip-path: inset(0 0 100%);
+    visibility: hidden;
+    transition:
+      clip-path 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      visibility 0.35s;
   }
-  .nav .open a {
-    min-height: 48px;
-    border-top: 1px solid color-mix(in srgb, #fff 22%, transparent);
+  .nav .open {
+    clip-path: inset(0);
+    visibility: visible;
+  }
+  .nav nav a {
+    min-height: 54px;
   }
 }

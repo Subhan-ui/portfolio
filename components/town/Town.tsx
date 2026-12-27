@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import type { Look } from "@/lib/look";
 import { EXPERIMENTS, isService, PLACE_IDS, SOURCE_IDS, STEPS, TRAFFIC, type Experiment, type PlaceId } from "@/lib/town/content";
 import { MAX_WORKERS, realMs, Simulation } from "@/lib/town/simulation";
 import RealOrder, { useRealOrder } from "./RealOrder";
@@ -46,8 +45,8 @@ function read(sim: Simulation) {
   };
 }
 
-export default function Town({ look, real }: { look: Look; real: boolean }) {
-  const [sim] = useState(() => new Simulation(look));
+export default function Town({ real }: { real: boolean }) {
+  const [sim] = useState(() => new Simulation());
   const [view, setView] = useState(() => read(sim));
   /** The picture: not there yet, drawn, or not possible in this browser. */
   const [picture, setPicture] = useState<"waiting" | "ready" | "none">("waiting");
@@ -85,7 +84,7 @@ export default function Town({ look, real }: { look: Look; real: boolean }) {
 
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
-      const dt = Math.min((now - last) / 1000, 0.05);
+      const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
       last = now;
       if (!visible || document.hidden) return;
       if (!stopped.current) sim.tick(dt);
@@ -111,10 +110,13 @@ export default function Town({ look, real }: { look: Look; real: boolean }) {
           const { createScene } = await import("./scene");
           if (closed) return;
           const all = { places: labels.current as Record<PlaceId, HTMLElement>, customers: customers.current!, you: you.current! };
-          scene.current = createScene(box, canvas.current!, sim, all, look, (id) => {
-            sim.selected = id;
-            scene.current?.lookAt(id);
-            setView(read(sim));
+          scene.current = createScene(box, canvas.current!, sim, "night", {
+            labels: all,
+            onPick(id) {
+              sim.selected = id;
+              scene.current?.lookAt(id);
+              setView(read(sim));
+            },
           });
           scene.current.frame(0);
           setPicture("ready");
@@ -134,7 +136,7 @@ export default function Town({ look, real }: { look: Look; real: boolean }) {
       scene.current?.dispose();
       scene.current = undefined;
     };
-  }, [sim, look]);
+  }, [sim]);
 
   const place = () => {
     pause(false);

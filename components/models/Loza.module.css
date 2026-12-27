@@ -1,6 +1,3 @@
-.tools {
-  background: #ffe08a;
-}
 .tools .window {
   padding: 14px 18px 18px;
 }
@@ -20,7 +17,7 @@
   font-weight: 600;
 }
 .tabs [aria-pressed="true"] {
-  background: #fff0c2;
+  background: #dfe9f4;
 }
 .field {
   margin-top: 10px;
@@ -34,12 +31,12 @@
   height: 76px;
   padding: 9px 12px;
   overflow: auto;
-  border: 1px solid #cfc8b4;
+  border: 1px solid #c4cfdb;
   border-radius: 8px;
 }
 .field .result {
-  background: #f5f2e8;
-  border-color: #f5f2e8;
+  background: #eef3f8;
+  border-color: #eef3f8;
 }
 .run {
   min-height: 44px;
@@ -52,7 +49,7 @@
   font-weight: 650;
 }
 .run[aria-disabled="true"] {
-  background: #ddd8c8;
-  color: #4a4533;
+  background: #d5dde6;
+  color: #3c4a5c;
   cursor: default;
 }

@@ -1,23 +1,27 @@
 .contact {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 32px 60px;
-  align-items: end;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 32px 48px;
+  align-items: center;
+  overflow: hidden;
+  background: var(--sky);
 }
 .contact h2 {
-  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+  font-size: clamp(2.4rem, 5.4vw, 5rem);
 }
 .contact p {
-  max-width: 30em;
-  margin-top: 18px;
-  font-size: 1.15rem;
-  color: var(--pale);
+  max-width: 34em;
+  margin-top: 22px;
+  font-size: 1.2rem;
 }
 .mail {
-  display: block;
-  margin-bottom: 20px;
-  font-size: clamp(1rem, 0.7rem + 1.9vw, 1.7rem);
-  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 26px 0 16px;
+  font-size: clamp(1.15rem, 0.7rem + 2vw, 2rem);
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 .whatsapp {
@@ -26,21 +30,28 @@
 .whatsapp svg {
   width: 20px;
   height: 20px;
+  fill: currentColor;
 }
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 26px;
-  margin-top: 20px;
+  gap: 4px 28px;
+  margin-top: 18px;
 }
 .links a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
 }
+.door {
+  align-self: center;
+  width: 100%;
+}
 @media (max-width: 900px) {
   .contact {
     grid-template-columns: minmax(0, 1fr);
-    align-items: start;
+  }
+  .door {
+    width: min(100%, 460px);
   }
 }

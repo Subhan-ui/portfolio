@@ -1,7 +1,5 @@
 /** The words and the plan of the 3D town. The back end behind it (server/) uses the same services and routes. */
 
-import type { Look } from "../look.ts";
-
 export type ServiceId = "intake" | "orders" | "stock" | "pay" | "ship" | "msg" | "stats";
 export type SourceId = "web" | "app" | "market" | "social" | "till" | "phone";
 export type PlaceId = ServiceId | SourceId;
@@ -53,12 +51,12 @@ export const SERVICES: Record<ServiceId, { name: string; about: string; next: Se
 export const SERVICE_IDS = Object.keys(SERVICES) as ServiceId[];
 
 type Source = { name: string; about: string; /** Its part of the traffic. */ share: number; /** Of its parcels. */ color: string };
-/** Where orders come from. Two colours differ by look, so that none is close to the visitor's own parcel. */
-export const sources = (look: Look): Record<SourceId, Source> => ({
+/** Where orders come from. No colour is close to the orange of the visitor's own parcel. */
+export const SOURCES: Record<SourceId, Source> = {
   web: {
     name: "Website",
     share: 1,
-    color: look === "teal" ? "#ff8a70" : "#ffd23f",
+    color: "#ffd23f",
     about: "Sends an order the moment a customer pays.",
   },
   app: { name: "Mobile app", share: 0.8, color: "#b98aff", about: "May send an order again when a phone loses its signal." },
@@ -72,17 +70,14 @@ export const sources = (look: Look): Record<SourceId, Source> => ({
   till: {
     name: "Store till",
     share: 0.5,
-    color: look === "dark" ? "#ff9f5a" : "#93d64f",
+    color: "#93d64f",
     about: "Sells the same stock over the counter, at the same time.",
   },
   phone: { name: "Call center", share: 0.35, color: "#4fb4ff", about: "Staff type these orders by hand, so they need the most checks." },
-});
+};
 export const SOURCE_IDS: SourceId[] = ["web", "app", "market", "social", "till", "phone"];
 export const PLACE_IDS: PlaceId[] = [...SERVICE_IDS, ...SOURCE_IDS];
 export const isService = (id: string): id is ServiceId => id in SERVICES;
-
-/** The colour of the visitor's own parcel. */
-export const ownColor: Record<Look, string> = { teal: "amber", blue: "coral", dark: "green" };
 
 export type StepId = ServiceId | "home";
 /** What happens to an order, in the order in which it is shown. */

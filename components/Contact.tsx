@@ -7,12 +7,10 @@ const whatsapp = `https://wa.me/${profile.whatsapp}?text=${encodeURIComponent(pr
 
 export default function Contact() {
   return (
-    <section className={`band field ${styles.contact}`} id="contact">
+    <section className={`band ${styles.contact}`} id="contact">
       <div>
         <h2>{contact.title}</h2>
         <p>{contact.text}</p>
-      </div>
-      <div>
         <a className={styles.mail} href={mail}>
           {profile.email}
         </a>
@@ -34,6 +32,16 @@ export default function Contact() {
           <a href={profile.phoneHref}>{profile.phone}</a>
         </div>
       </div>
+      {/* Already sized for phones and computers, so the image service has nothing to add. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className={styles.door}
+        src="/door.webp"
+        alt="A customer at their door cheers beside an orange parcel"
+        width={1100}
+        height={909}
+        loading="lazy"
+      />
     </section>
   );
 }

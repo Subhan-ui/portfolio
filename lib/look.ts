@@ -1,7 +1,5 @@
-export type Look = "teal" | "blue" | "dark";
+/** The town's light: day on the first screen, night in the playground. */
+export type Look = "day" | "night";
 
-/** The colours of the whole site, both playgrounds included. Change this one word to switch. */
-export const look: Look = "teal";
-
-/** The colour of the browser's own bar on phones. */
-export const barColor: Record<Look, string> = { teal: "#02555c", blue: "#2447d8", dark: "#17181b" };
+/** The colour of the browser's own bar on phones. It is the sky of the first screen. */
+export const SKY = "#bcd3ea";

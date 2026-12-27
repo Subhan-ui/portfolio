@@ -1,15 +1,13 @@
-import type { Look } from "../look.ts";
 import {
   DOORS,
   HOMES_Z,
   isService,
-  ownColor,
   PLACE_IDS,
   roadBetween,
   SERVICE_IDS,
   SERVICES,
   SOURCE_IDS,
-  sources,
+  SOURCES,
   SPOTS,
   STEPS,
   STREET_X,
@@ -112,7 +110,7 @@ export class Simulation {
   selected: PlaceId = "intake";
   message = "Every parcel is an order. Press a building to control it.";
 
-  readonly sources;
+  readonly sources = SOURCES;
   readonly places: Record<PlaceId, Place>;
   readonly parcels: Parcel[] = [];
   readonly vans: Van[] = Array.from({ length: 8 }, () => ({ pos: { ...DEPOT }, load: [], running: false, trip: 0, leavesAt: 0 }));
@@ -122,7 +120,6 @@ export class Simulation {
   /** Called when a customer gets a message. */
   onMessage?: (mine: boolean) => void;
 
-  private readonly look: Look;
   private readonly random: () => number;
   private nextOrder = 0;
   private nextVan = 0;
@@ -131,10 +128,8 @@ export class Simulation {
   private outbox: Order[] = [];
   private later: { at: number; run: () => void }[] = [];
 
-  constructor(look: Look, random = Math.random) {
-    this.look = look;
+  constructor(random = Math.random) {
     this.random = random;
-    this.sources = sources(look);
     this.places = Object.fromEntries(
       PLACE_IDS.map((id) => [id, { on: true, workers: 1, queue: [], busy: [], lit: 0, dim: 0, done: 0 }]),
     ) as unknown as Record<PlaceId, Place>;
@@ -181,7 +176,7 @@ export class Simulation {
     const from = !isService(selected) && this.places[selected].on ? selected : open[this.turn++ % open.length];
     this.addOrder(from, true);
     this.say(
-      `Yours is the big ${ownColor[this.look]} parcel, from: ${this.name(from)}. ${
+      `Yours is the big orange parcel, from: ${this.name(from)}. ${
         this.places.intake.on ? "Follow it through the town." : "It will wait safely until Intake is back."
       }`,
     );
@@ -511,7 +506,7 @@ export class Simulation {
     if (off) text = `${this.name(off)} is off. ${waiting(off)} waiting, none lost.`;
     else if (this.orders.size >= FULL) text = "The town is full, so the sources slow down until the queues shrink. Add workers.";
     else if (waiting(worst) > 5) text = `${this.name(worst)} can't keep up: ${waiting(worst)} waiting. Give it another worker.`;
-    else if (this.mine && this.orders.has(this.mine)) text = `Yours is the big ${ownColor[this.look]} parcel.`;
+    else if (this.mine && this.orders.has(this.mine)) text = "Yours is the big orange parcel.";
     this.say(text);
   }
 }

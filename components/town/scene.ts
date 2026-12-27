@@ -21,6 +21,8 @@ import { assemble, ball, box, column, prism } from "./shapes";
 const MAX_PARCELS = 420;
 /** Below this width the stage has the phone layout. */
 const NARROW = 700;
+/** Where a scripted camera stands: what it looks at, how close, from which side and height, and how far the picture is moved. */
+export type Pose = { x: number; z: number; zoom: number; angle: number; height: number; right: number; down: number };
 const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 /** The labels over the town. They are ordinary HTML, so that they can be read, focused and pressed. */
@@ -28,6 +30,14 @@ export type Labels = { places: Record<PlaceId, HTMLElement>; customers: HTMLElem
 export type Scene = {
   /** Draws the town as it is now. */
   frame(dt: number): void;
+  /** Puts the camera where a script wants it. From then on it no longer follows orders or fingers. */
+  pose(to: Pose): void;
+  /** How high the town reaches in the picture with this camera: 1 is the top edge, 0 the middle. */
+  top(of: Pose): number;
+  /** Draws one more parcel of the visitor's, on the road or in a van. Size 0 hides it. */
+  carry(at: { x: number; z: number; facing: number; size: number; van: number }): void;
+  /** The person at a door cheers. */
+  cheer(home: number): void;
   zoomIn(): void;
   zoomOut(): void;
   home(): void;
@@ -41,10 +51,11 @@ export function createScene(
   stage: HTMLElement,
   canvas: HTMLCanvasElement,
   sim: Simulation,
-  labels: Labels,
   look: Look,
-  onPick: (id: PlaceId) => void,
+  /** Without labels it is only a picture: nobody can turn it or press a building. */
+  controls?: { labels: Labels; onPick: (id: PlaceId) => void },
 ): Scene {
+  const { labels, onPick } = controls ?? {};
   const c = colorsFor(look);
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const small = stage.clientWidth < NARROW;
@@ -53,7 +64,8 @@ export function createScene(
   gl.shadowMap.enabled = true;
   gl.shadowMap.type = THREE.PCFSoftShadowMap;
   gl.toneMapping = THREE.ACESFilmicToneMapping;
-  gl.toneMappingExposure = 1.24;
+  const night = look === "night";
+  gl.toneMappingExposure = night ? 1.3 : 1.02;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(c.stage);
@@ -79,10 +91,10 @@ export function createScene(
     lamp(c.ground, 1, 0, -8, 0, 40, 40);
     const generator = new THREE.PMREMGenerator(gl);
     scene.environment = generator.fromScene(room, 0.04).texture;
-    scene.environmentIntensity = 0.7;
+    scene.environmentIntensity = night ? 0.75 : 0.5;
     generator.dispose();
   }
-  const sun = new THREE.DirectionalLight("#ffedcc", 3.1);
+  const sun = new THREE.DirectionalLight(night ? "#a9c2ff" : "#fff3dc", night ? 1.5 : 3.1);
   sun.position.set(-17, 30, 15);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(small ? 1024 : 2048);
@@ -325,7 +337,7 @@ export function createScene(
     return { body, armsUp, armsDown };
   });
 
-  const vans = sim.vans.map(() => {
+  const makeVan = () => {
     const group = new THREE.Group();
     assemble(group, (put) => {
       put(box(1.15, 0.72, 0.74, 0.1), material(c.wall, 0.5), -0.18, 0.18, 0);
@@ -337,7 +349,10 @@ export function createScene(
     group.visible = false;
     scene.add(group);
     return { group, facing: 0, size: 0, trip: 0 };
-  });
+  };
+  const vans = sim.vans.map(makeVan);
+  const ownVan = makeVan().group;
+  const carried = { x: 0, z: 0, facing: 0, size: 0, van: 0 };
 
   // Each message leaves the mast as a ring.
   const rings = Array.from({ length: 4 }, () => {
@@ -377,6 +392,7 @@ export function createScene(
     },
     false,
   );
+  frame.visible = !!controls;
   scene.add(frame);
 
   const color = (hex: string) => new THREE.Color(hex);
@@ -424,6 +440,14 @@ export function createScene(
       draw(mix(d.from.x, to.x), mix(d.from.y, to.y) + Math.sin(t * Math.PI) * 1.1, mix(d.from.z, to.z), d.order.mine, parcelColor);
       if (d.order === sim.mine) own = to;
     }
+    if (carried.size > 0.02 && n < MAX_PARCELS) {
+      draw(carried.x, 0.25 + carried.van * 0.75, carried.z, true, parcelColor, carried.size * 1.25);
+      own = { x: carried.x, y: 0.5, z: carried.z };
+    }
+    ownVan.visible = carried.van > 0.02;
+    ownVan.scale.setScalar(Math.max(0.01, carried.van) * 1.15);
+    ownVan.position.set(carried.x, 0.05, carried.z);
+    ownVan.rotation.y = carried.facing;
     parcels.count = tapes.count = n;
     parcels.instanceMatrix.needsUpdate = tapes.instanceMatrix.needsUpdate = true;
     if (parcels.instanceColor) parcels.instanceColor.needsUpdate = true;
@@ -441,7 +465,7 @@ export function createScene(
       const { wall, glass, lamp, kiosks, tint } = buildings[id];
       const { on, dim, lit, workers, busy } = sim.places[id];
       wall.color.copy(wallOn).lerp(wallOff, dim);
-      glass.emissiveIntensity = (1 - dim) * (0.22 + lit * 0.95);
+      glass.emissiveIntensity = (1 - dim) * (night ? 0.9 + lit * 1.3 : lit * 0.45);
       tint?.color.copy(sourceColor[id]).lerp(wallOff, dim * 0.8);
       if (lamp) {
         lamp.color.set(on ? c.ok : BROKEN);
@@ -504,7 +528,9 @@ export function createScene(
   const center = v3(-1.25, 0.4, 0);
   const at = center.clone();
   const goal = center.clone();
-  const HEIGHT = 0.66;
+  let height = 0.66;
+  let right = 0;
+  let posed = false;
   const ANGLE = small ? 1.2 : 0.42;
   const angle = { now: ANGLE, goal: ANGLE };
   const zoom = { now: 1, goal: 1 };
@@ -517,11 +543,12 @@ export function createScene(
 
   function aim() {
     const d = far / zoom.now;
-    const flat = Math.cos(HEIGHT) * d;
-    camera.position.set(at.x + Math.sin(angle.now) * flat, at.y + Math.sin(HEIGHT) * d, at.z + Math.cos(angle.now) * flat);
+    const flat = Math.cos(height) * d;
+    camera.position.set(at.x + Math.sin(angle.now) * flat, at.y + Math.sin(height) * d, at.z + Math.cos(angle.now) * flat);
     camera.lookAt(at);
     camera.updateMatrixWorld();
-    camera.projectionMatrix.elements[9] = shift / Math.max(1, zoom.now * zoom.now);
+    camera.projectionMatrix.elements[8] = -right;
+    camera.projectionMatrix.elements[9] = posed ? shift : shift / Math.max(1, zoom.now * zoom.now);
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   }
   /** Points that must be in the picture when the whole town is shown. */
@@ -538,14 +565,16 @@ export function createScene(
   function fit() {
     const { clientWidth: w, clientHeight: h } = stage;
     if (!w || !h) return;
-    gl.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2));
+    // Without controls it fills the whole screen, so it draws fewer pixels to stay smooth.
+    gl.setPixelRatio(Math.min(devicePixelRatio, !controls ? 1.5 : small ? 1.75 : 2));
     gl.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    const before = { zoom: zoom.now, angle: angle.now, at: at.clone() };
+    const before = { zoom: zoom.now, angle: angle.now, at: at.clone(), height, right, shift };
     zoom.now = 1;
     angle.now = ANGLE;
-    shift = 0;
+    shift = right = 0;
+    height = 0.66;
     at.copy(center);
     let [near, distant] = [30, 170];
     for (let i = 0; i < 18; i++) {
@@ -567,10 +596,12 @@ export function createScene(
     zoom.now = before.zoom;
     angle.now = before.angle;
     at.copy(before.at);
+    if (posed) ({ height, right, shift } = before);
     aim();
     placeLabels();
   }
   function moveCamera(dt: number, own?: Vec) {
+    if (posed) return aim();
     if (sim.mine !== followed) {
       followed = sim.mine;
       following = true;
@@ -628,6 +659,7 @@ export function createScene(
     label.style.transform = `translate(${left.toFixed(1)}px, ${y.toFixed(1)}px)`;
   };
   function placeLabels() {
+    if (!labels) return;
     const { clientWidth: w, clientHeight: h } = stage;
     const { mine } = sim;
     const roomy = w >= 640;
@@ -656,7 +688,7 @@ export function createScene(
 
   const listeners = new AbortController();
   const on = <K extends keyof HTMLElementEventMap>(type: K, run: (e: HTMLElementEventMap[K]) => void) =>
-    canvas.addEventListener(type, run, { signal: listeners.signal });
+    onPick && canvas.addEventListener(type, run, { signal: listeners.signal });
   let press: { x: number; y: number; angle: number; moved: boolean } | undefined;
   on("pointerdown", (e) => {
     press = { x: e.clientX, y: e.clientY, angle: angle.goal, moved: false };
@@ -674,7 +706,7 @@ export function createScene(
       const ray = new THREE.Raycaster();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
       const [hit] = ray.intersectObjects(targets);
-      if (hit) onPick(hit.object.userData.id as PlaceId);
+      if (hit) onPick!(hit.object.userData.id as PlaceId);
     }
     press = undefined;
   });
@@ -723,6 +755,24 @@ export function createScene(
       gl.render(scene, camera);
       keepUp();
     },
+    pose(to) {
+      posed = true;
+      at.set(to.x, 0.4, to.z);
+      zoom.now = to.zoom;
+      angle.now = to.angle;
+      height = to.height;
+      right = to.right;
+      shift = to.down;
+    },
+    top(of) {
+      this.pose({ ...of, down: 0 });
+      aim();
+      const roofs = PLACE_IDS.map((id) => v3(SPOTS[id][0], LABEL_HEIGHT[id], SPOTS[id][1]));
+      const seen = [...EDGE, ...roofs].map((p) => p.clone().project(camera)).filter((p) => Math.abs(p.x) < 1.1);
+      return Math.max(...seen.map((p) => p.y));
+    },
+    carry: (now) => void Object.assign(carried, now),
+    cheer: (home) => void (sim.joy[home] = 3),
     zoomIn() {
       following = false;
       if (goal.distanceTo(center) < 0.1) spot(sim.selected);

@@ -24,17 +24,26 @@ export const profile = {
 };
 
 export const hero = {
-  who: "Full stack developer: Next.js, Node.js, AWS",
-  title: "I design and build systems, from screen to server.",
-  lead: "In 3 years, I’ve worked on",
-  fields: ["order management", "live streaming", "facial analysis", "emissions tracking", "AI tools"],
+  /** One line each. */
+  title: ["I design and build systems,", "from screen to server."],
+  lead: "I’m a full stack developer working with Next.js, Node.js and AWS. In 3 years, I’ve worked on order management, live streaming, facial analysis, emissions tracking and AI tools.",
   open: "Open to remote work and to relocating.",
 };
 
-export const results: [figure: string, meaning: string][] = [
-  ["Half a million+", "orders a month run through architecture I designed."],
-  ["30–40% faster", "API responses, from new MongoDB indexes and rewritten queries."],
-  ["700+ users", "across 40+ brands rely on services I architect and build."],
+/** Read one after another while an order goes through the town. `picture` says what the town shows at that moment. */
+export const results = [
+  {
+    result: "Half a million+ orders a month run through architecture I designed.",
+    picture: "The town is a model with invented orders. Six places sell, and one gate checks every order.",
+  },
+  {
+    result: "30–40% faster API responses, from new MongoDB indexes and rewritten queries.",
+    picture: "Stock, payments and messages each work through their own queue, so none waits for another.",
+  },
+  {
+    result: "700+ users across 40+ brands rely on services I architect and build.",
+    picture: "Seven services handled this order on its way to the door.",
+  },
 ];
 
 export type Project = {
