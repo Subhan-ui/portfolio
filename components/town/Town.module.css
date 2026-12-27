@@ -483,7 +483,8 @@
   .stage {
     order: 1;
     flex: none;
-    height: 366px;
+    /* As much of the screen as leaves the order button and the news in view. */
+    height: clamp(360px, 56svh, 500px);
   }
   .now {
     order: 2;
@@ -543,8 +544,9 @@
 }
 @container (max-width: 560px) {
   .label {
-    padding: 2px 6px;
-    font-size: 13px;
+    min-height: 24px;
+    padding: 1px 6px;
+    font-size: 12.5px;
   }
   .label b {
     margin-left: 4px;
@@ -586,5 +588,27 @@
     padding: 0;
     font-size: 14px;
     white-space: nowrap;
+  }
+}
+/* A phone on its side: the town takes the whole height, and nothing lies on it but its buttons. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .play .stage {
+    height: max(250px, calc(100svh - var(--header) - 16px));
+  }
+  .play .info {
+    position: static;
+    width: auto;
+    height: auto;
+  }
+  .play .info p {
+    height: auto;
+  }
+  .play .sources {
+    display: block;
+  }
+  .play .label {
+    min-height: 24px;
+    padding: 1px 6px;
+    font-size: 12.5px;
   }
 }

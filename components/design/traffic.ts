@@ -57,7 +57,7 @@ const distance = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const middle = (a: Point, b: Point): Point => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
 /** The corners of a line with right angles between two cards. */
-function corners(b: Board, { from, to, shift }: Flow, at: (p: PartId) => Point): { corners: Point[]; sideways: boolean } {
+function corners(b: Board, { from, to, shift }: Flow, at: (p: PartId) => Point, own: boolean): { corners: Point[]; sideways: boolean } {
   const { cardWidth: cw, cardHeight: ch } = b;
   const A = at(from);
   const B = at(to);
@@ -67,8 +67,8 @@ function corners(b: Board, { from, to, shift }: Flow, at: (p: PartId) => Point):
   const sy = Math.sign(dy) || 1;
   const aside = shift * 0.35;
 
-  // In two columns, the lines to this card run down the middle.
-  if (!b.wide && to === "live") {
+  // In two columns, the lines to this card run down the middle, unless the visitor has put it elsewhere.
+  if (own && !b.wide && to === "live") {
     const x = b.width / 2;
     const left = B[0] - cw / 2;
     return {
@@ -133,8 +133,8 @@ function corners(b: Board, { from, to, shift }: Flow, at: (p: PartId) => Point):
   };
 }
 
-function toPath(b: Board, flow: Flow, at: (p: PartId) => Point): Path {
-  const { corners: c, sideways } = corners(b, flow, at);
+function toPath(b: Board, flow: Flow, at: (p: PartId) => Point, own: boolean): Path {
+  const { corners: c, sideways } = corners(b, flow, at, own);
   const points = [c[0]];
   for (let i = 1; i < c.length - 1; i++) {
     const [before, corner, after] = [c[i - 1], c[i], c[i + 1]];
@@ -188,7 +188,10 @@ export function paint(
 ) {
   const { design, board, moved } = scene;
   const ratio = ctx.canvas.width / board.width;
-  const list = flows(design, evaluate(design)).map((flow) => ({ flow, path: toPath(board, flow, (p) => place(board, p, moved)) }));
+  const list = flows(design, evaluate(design)).map((flow) => ({
+    flow,
+    path: toPath(board, flow, (p) => place(board, p, moved), !moved[flow.from] && !moved[flow.to]),
+  }));
 
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, board.width, board.height);

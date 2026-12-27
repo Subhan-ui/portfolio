@@ -21,6 +21,8 @@ import { assemble, ball, box, column, prism } from "./shapes";
 const MAX_PARCELS = 420;
 /** Below this width the stage has the phone layout. */
 const NARROW = 700;
+/** Below this height it is a phone on its side. */
+const LOW = 450;
 /** How thick a note is, compared with a parcel. */
 const NOTE = 0.3;
 /** Where a scripted camera stands: what it looks at, how close, from which side and height, and how far the picture is moved. */
@@ -65,7 +67,11 @@ export async function createScene(
   sim: Simulation,
   look: Look,
   /** Without labels it is only a picture: nobody can turn it or press a building. */
-  controls?: { labels: Labels; onPick: (id: PlaceId) => void },
+  controls?: {
+    labels: Labels;
+    /** What lies over the town, so that no label goes under it. */ over: HTMLElement[];
+    onPick: (id: PlaceId) => void;
+  },
 ): Promise<Scene> {
   const breathe = breaks();
   const { labels, onPick } = controls ?? {};
@@ -555,12 +561,20 @@ export async function createScene(
   let height = 0.66;
   let right = 0;
   let posed = false;
-  const ANGLE = small ? 1.2 : 0.42;
-  const angle = { now: ANGLE, goal: ANGLE };
+  /** How the town stands in a stage of this shape: from which side, how far it turns, how steep, and how close it follows. */
+  let base = 0.42;
+  let turns = [-0.1, 1.2];
+  let tilts = [0.66];
+  let closest = 1.7;
+  const angle = { now: base, goal: base };
+  /** The side for which the distance was last worked out. */
+  let fitted = NaN;
   const zoom = { now: 1, goal: 1 };
   /** How far away the camera is when the whole town fits, and how far the picture moves down then. */
   let far = 70;
   let shift = 0;
+  /** The same to the side. */
+  let side = 0;
   let following = false;
   let closeUp = false;
   /** An order can be placed before the town is there, so it starts with none. */
@@ -572,7 +586,7 @@ export async function createScene(
     camera.position.set(at.x + Math.sin(angle.now) * flat, at.y + Math.sin(height) * d, at.z + Math.cos(angle.now) * flat);
     camera.lookAt(at);
     camera.updateMatrixWorld();
-    camera.projectionMatrix.elements[8] = -right;
+    camera.projectionMatrix.elements[8] = posed ? -right : side / Math.max(1, zoom.now * zoom.now);
     camera.projectionMatrix.elements[9] = posed ? shift : shift / Math.max(1, zoom.now * zoom.now);
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   }
@@ -587,17 +601,77 @@ export async function createScene(
     v3(-2, 4, -8.5),
     v3(-18.4, 2.8, -10),
   ];
+  /** Turns and tilts the town so that it fills the stage: end on where the stage is tall, from the side where it is wide. */
+  function layOut(w: number, h: number) {
+    const tall = w / h < 1.2;
+    const low = !tall && h < LOW;
+    base = tall ? 1.42 : low ? 0.3 : 0.42;
+    turns = tall ? [1.1, 1.8] : [-0.1, 1.2];
+    tilts = tall ? [0.66, 0.74, 0.82, 0.9, 0.98, 1.06] : low ? [0.5] : [0.66];
+    closest = tall ? 1.7 : low ? 1.9 : 1.7;
+  }
+  /** Finds the closest camera that has the whole town in the picture, seen from the side where it is now. */
+  function wholeTown() {
+    const { clientWidth: w, clientHeight: h } = stage;
+    const before = { zoom: zoom.now, at: at.clone() };
+    zoom.now = 1;
+    at.copy(center);
+    // Phones have the buttons at the top edge, and every stage needs room for the names over the highest roofs.
+    const top = 1 - (2 * (w < NARROW ? 62 : 22)) / h;
+    const bottom = -1 + (2 * (w < NARROW ? 4 : 0)) / h;
+    const seen = () => {
+      side = shift = 0;
+      aim();
+      const all = EDGE.map((p) => p.clone().project(camera));
+      const range = (of: "x" | "y") => [Math.min(...all.map((p) => p[of])), Math.max(...all.map((p) => p[of]))];
+      return { x: range("x"), y: range("y") };
+    };
+    let best = { far: Infinity, height };
+    for (const tilt of tilts) {
+      height = tilt;
+      let [near, distant] = [30, 240];
+      for (let i = 0; i < 14; i++) {
+        far = (near + distant) / 2;
+        const { x, y } = seen();
+        if (x[1] - x[0] < 1.95 && y[1] - y[0] < top - bottom) distant = far;
+        else near = far;
+      }
+      if (distant < best.far) best = { far: distant, height };
+    }
+    ({ far, height } = best);
+    const { x, y } = seen();
+    side = (x[0] + x[1]) / 2;
+    shift = (y[0] + y[1] - top - bottom) / 2;
+    fog.near = far + 30;
+    fog.far = far + 110;
+    zoom.now = before.zoom;
+    at.copy(before.at);
+    fitted = angle.now;
+  }
   function fit() {
     const { clientWidth: w, clientHeight: h } = stage;
     if (!w || !h) return;
     // Without controls it fills the whole screen, so it draws fewer pixels to stay smooth.
-    gl.setPixelRatio(Math.min(devicePixelRatio, !controls ? 1.5 : small ? 1.75 : 2));
+    gl.setPixelRatio(Math.min(devicePixelRatio, !controls ? 1.5 : w < NARROW ? 1.75 : 2));
     gl.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    if (controls) {
+      // A phone that is turned gets the view for its new shape.
+      const was = base;
+      layOut(w, h);
+      if (base !== was) angle.now = angle.goal = base;
+      wholeTown();
+    } else fitPicture();
+    aim();
+    placeLabels();
+  }
+  /** The first screen has its own camera (`pose`), which measures its distance from this one. */
+  function fitPicture() {
+    const w = stage.clientWidth;
     const before = { zoom: zoom.now, angle: angle.now, at: at.clone(), height, right, shift };
     zoom.now = 1;
-    angle.now = ANGLE;
+    angle.now = small ? 1.2 : 0.42;
     shift = right = 0;
     height = 0.66;
     at.copy(center);
@@ -622,8 +696,6 @@ export async function createScene(
     angle.now = before.angle;
     at.copy(before.at);
     if (posed) ({ height, right, shift } = before);
-    aim();
-    placeLabels();
   }
   function moveCamera(dt: number, own?: Vec) {
     if (posed) return aim();
@@ -634,7 +706,7 @@ export async function createScene(
     }
     if (following && own && !still) {
       goal.set(Math.max(-14, Math.min(9, own.x)), 0.4, Math.max(-6, Math.min(6, own.z)));
-      if (!closeUp) zoom.goal = small ? 2.1 : 1.7;
+      if (!closeUp) zoom.goal = closest;
       closeUp = true;
     } else if (following && !own) {
       following = closeUp = false;
@@ -645,13 +717,15 @@ export async function createScene(
     at.lerp(goal, ease);
     zoom.now += (zoom.goal - zoom.now) * ease;
     angle.now += (angle.goal - angle.now) * (1 - Math.exp(-dt * 8));
+    // However it is turned, the whole town fits.
+    if (Math.abs(angle.now - fitted) > 0.004) wholeTown();
     aim();
   }
   const goHome = () => {
     following = closeUp = false;
     goal.copy(center);
     zoom.goal = 1;
-    angle.goal = ANGLE;
+    angle.goal = base;
   };
   const spot = (id: PlaceId) => goal.set(SPOTS[id][0], 0.4, SPOTS[id][1]);
 
@@ -677,36 +751,82 @@ export async function createScene(
     point.set(x, y, z).project(camera);
     return [((point.x + 1) / 2) * stage.clientWidth, ((1 - point.y) / 2) * stage.clientHeight];
   };
-  const put = (label: HTMLElement, x: number, y: number, visible: boolean) => {
-    label.style.visibility = visible ? "visible" : "hidden";
-    if (!visible) return;
-    const left = Math.max(4, Math.min(stage.clientWidth - label.offsetWidth - 4, x - label.offsetWidth / 2));
-    label.style.transform = `translate(${left.toFixed(1)}px, ${y.toFixed(1)}px)`;
-  };
+  type Box = { left: number; top: number; right: number; bottom: number };
+  const touches = (a: Box, b: Box, gap = 2) =>
+    a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
+  /** Where each label went last time, from its own place, in widths and heights. It goes back only when there is ample room. */
+  const moved = new Map<HTMLElement, [number, number]>();
+  // First over its roof, then beside or under that.
+  const TRIES: [number, number][] = [
+    [0, 0],
+    [0, -0.6],
+    [0, 0.6],
+    [-0.55, 0],
+    [0.55, 0],
+    [0, 1.1],
+    [0, -1.1],
+    [-0.55, 0.8],
+    [0.55, 0.8],
+    [-0.55, -0.8],
+    [0.55, -0.8],
+  ];
   function placeLabels() {
     if (!labels) return;
     const { clientWidth: w, clientHeight: h } = stage;
     const { mine } = sim;
-    const roomy = w >= 640;
-    {
-      const [x, y] = toStage(HOMES_X, 2.7, HOMES_Z[0]);
-      put(labels.customers, x, y - 30, roomy && mine?.home !== 0 && x > 0 && x < w && y > 30 && y < h);
+    const roomy = w >= 640 && h >= LOW;
+    const origin = stage.getBoundingClientRect();
+    /** What a label must not cover: the buttons and the panel over the town, and the labels before it. */
+    const taken: Box[] = [];
+    for (const o of controls!.over) {
+      const r = o.getBoundingClientRect();
+      const box = { left: r.left - origin.left, top: r.top - origin.top, right: r.right - origin.left, bottom: r.bottom - origin.top };
+      if (touches(box, { left: 0, top: 0, right: w, bottom: h })) taken.push(box);
     }
+    const own = sim.whereIsMine();
+    if (own) {
+      const [x, y] = toStage(own.pos.x, own.pos.y + (own.at === "van" ? 1.1 : 0), own.pos.z);
+      const r = Math.min(13, 7 * zoom.now);
+      taken.push({ left: x - r, top: y - r, right: x + r, bottom: y + r });
+    }
+    const put = (label: HTMLElement, x: number, y: number, wanted: boolean) => {
+      const [width, height] = [label.offsetWidth, label.offsetHeight];
+      const last = moved.get(label);
+      const found =
+        wanted &&
+        [TRIES[0], last ?? TRIES[0], ...TRIES].find(([dx, dy], i) => {
+          const left = Math.max(4, Math.min(w - width - 4, x - width / 2 + dx * width));
+          const top = Math.max(4, y - height + dy * height);
+          const box = { left, top, right: left + width, bottom: top + height };
+          if (box.bottom > h - 2 || taken.some((t) => touches(t, box, !i && last && last !== TRIES[0] ? 8 : 2))) return false;
+          taken.push(box);
+          label.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
+          return true;
+        });
+      label.style.visibility = found ? "visible" : "hidden";
+      if (found) moved.set(label, found);
+      else moved.delete(label);
+    };
+    const inside = (x: number, y: number) => x > 0 && x < w && y > 0 && y < h + 20;
     {
       const [x, y] = toStage(HOMES_X - 0.75, 1.5, mine ? HOMES_Z[mine.home] + 1.15 : 0);
-      put(labels.you, x, y - 30, !!mine && x > 0 && x < w && y > 30 && y < h);
+      put(labels.you, x, y - 2, !!mine && inside(x, y));
     }
-    for (const id of PLACE_IDS) {
+    // The chosen building comes first, then services in trouble, then the rest.
+    const weight = (id: PlaceId) => (id === sim.selected ? 8 : 0) + (isService(id) ? 4 : 0) + (sim.places[id].on ? 0 : 2);
+    for (const id of [...PLACE_IDS].sort((a, b) => weight(b) - weight(a))) {
       const label = labels.places[id];
       let [x, y] = toStage(SPOTS[id][0], LABEL_HEIGHT[id], SPOTS[id][1]);
+      const near = inside(x, y);
       // Beside a source rather than over it, because they stand close together.
       if (!isService(id) && roomy) {
         x -= label.offsetWidth / 2 + 14 * zoom.now;
         y += 30 * zoom.now;
       }
-      const crowded = !isService(id) && !roomy && id !== sim.selected;
-      put(label, x, Math.max(4, y - 34), !crowded && x > -20 && x < w + 20 && y > -10 && y < h);
+      put(label, x, y - 6, near && (isService(id) || roomy || id === sim.selected));
     }
+    const [x, y] = toStage(HOMES_X, 2.7, HOMES_Z[0]);
+    put(labels.customers, x, y - 2, roomy && mine?.home !== 0 && inside(x, y));
   }
 
   /* ---------- pointer ---------- */
@@ -723,7 +843,7 @@ export async function createScene(
     if (!press) return;
     const dx = e.clientX - press.x;
     if (Math.abs(dx) > 5 || Math.abs(e.clientY - press.y) > 5) press.moved = true;
-    if (press.moved) angle.goal = Math.max(-0.1, Math.min(1.5, press.angle - dx * 0.005));
+    if (press.moved) angle.goal = Math.max(turns[0], Math.min(turns[1], press.angle - dx * 0.005));
   });
   on("pointerup", (e) => {
     if (press && !press.moved) {

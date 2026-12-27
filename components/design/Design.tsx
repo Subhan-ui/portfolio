@@ -27,6 +27,8 @@ import { Info, List } from "./Panel";
 import { paint, type Colors } from "./traffic";
 
 const STARTING_MS = 950;
+/** A finger that rests this long on a card picks it up. A quicker one scrolls the page or presses the card. */
+const HOLD_MS = 260;
 
 const FIX: Partial<Record<Advice["action"], string>> = {
   cdn: "Add a CDN",
@@ -106,7 +108,8 @@ export default function Design() {
   const boardBox = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const grabbed = useRef<{ part: PartId; from: Point; offset: Point; moving: boolean }>(undefined);
+  const grabbed = useRef<{ part: PartId; from: Point; offset: Point; held: boolean; moving: boolean }>(undefined);
+  const hold = useRef<ReturnType<typeof setTimeout>>(undefined);
   const suppressClick = useRef(false);
   /** One move of the slider is one step back, however many values it passes. */
   const sliding = useRef(false);
@@ -334,28 +337,64 @@ export default function Design() {
     };
   }, [board]);
 
-  /* ---------- dragging a card with a mouse ---------- */
+  /* ---------- dragging a card ---------- */
 
   const onPointerDown = (part: PartId) => (e: PointerEvent<HTMLButtonElement>) => {
     suppressClick.current = false;
-    if (!board?.wide || e.pointerType === "touch" || e.button) return;
+    // A second finger is for the page.
+    if (!board || e.button || !e.isPrimary) return;
     const [x, y] = place(board, part, moved);
-    grabbed.current = { part, from: [e.clientX, e.clientY], offset: [x - e.clientX, y - e.clientY], moving: false };
+    grabbed.current = {
+      part,
+      from: [e.clientX, e.clientY],
+      offset: [x - e.clientX, y - e.clientY],
+      held: e.pointerType !== "touch",
+      moving: false,
+    };
+    clearTimeout(hold.current);
+    if (e.pointerType === "touch")
+      hold.current = setTimeout(() => {
+        if (!grabbed.current) return;
+        grabbed.current.held = true;
+        setDrag(part);
+      }, HOLD_MS);
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const onPointerMove = (e: PointerEvent) => {
     const g = grabbed.current;
-    if (!g || !board) return;
-    if (!g.moving && Math.hypot(e.clientX - g.from[0], e.clientY - g.from[1]) < 5) return;
+    if (!g || !board || !e.isPrimary) return;
+    const far = Math.hypot(e.clientX - g.from[0], e.clientY - g.from[1]);
+    if (!g.held && far > 8) onPointerUp();
+    if (!g.held || (!g.moving && far < 5)) return;
     g.moving = true;
     setDrag(g.part);
-    setMoved((m) => ({ ...m, [g.part]: inside(board, [e.clientX + g.offset[0], e.clientY + g.offset[1]]) }));
+    // The last one moved is the last in the list, and lies on top.
+    setMoved(({ [g.part]: _, ...others }) => ({ ...others, [g.part]: inside(board, [e.clientX + g.offset[0], e.clientY + g.offset[1]]) }));
   };
   const onPointerUp = () => {
+    clearTimeout(hold.current);
     suppressClick.current = !!grabbed.current?.moving;
     grabbed.current = undefined;
     setDrag(undefined);
   };
+
+  // While a finger holds a card, the page must not scroll. React can't say no to that, so this listens by itself.
+  useEffect(() => {
+    const b = boardBox.current!;
+    const stay = (e: TouchEvent) => {
+      if (grabbed.current?.held && e.cancelable) e.preventDefault();
+    };
+    // A long press would open the browser's own menu.
+    const menu = (e: MouseEvent) => {
+      if (grabbed.current?.held && drag) e.preventDefault();
+    };
+    b.addEventListener("touchmove", stay, { passive: false });
+    b.addEventListener("contextmenu", menu);
+    return () => {
+      b.removeEventListener("touchmove", stay);
+      b.removeEventListener("contextmenu", menu);
+    };
+  }, [drag]);
 
   /* ---------- the page ---------- */
 
@@ -467,6 +506,7 @@ export default function Design() {
                   starting={!!starting[part]}
                   selected={selected === part}
                   dragged={drag === part}
+                  raised={Object.keys(moved).at(-1) === part}
                   transform={`translate(${Math.round(x - board.cardWidth / 2)}px, ${Math.round(y - board.cardHeight / 2)}px)`}
                   onPress={() => openPart(part)}
                   onPointerDown={onPointerDown(part)}
@@ -550,6 +590,12 @@ export default function Design() {
         </div>
       </div>
 
+      <div className={styles.hint}>
+        <p>To move a part, hold it for a moment and then drag it.</p>
+        <button disabled={!Object.keys(moved).length} onClick={() => setMoved({})}>
+          Tidy up
+        </button>
+      </div>
       <p className={styles.fine}>
         <i className={styles.key} /> reads and files <i className={`${styles.key} ${styles.write}`} /> writes and jobs. Try typing “slow”,
         “fraud” or “5 million users” in the search box. This is a simple model: it assumes 6 to 120 requests per user a day, depending on

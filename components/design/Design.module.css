@@ -207,6 +207,7 @@
   text-align: left;
   touch-action: manipulation;
   user-select: none;
+  -webkit-touch-callout: none;
 }
 .card:hover {
   border-color: var(--quiet);
@@ -315,9 +316,15 @@
 .leaving {
   opacity: 0.3;
 }
+.raised {
+  z-index: 1;
+}
 .dragged {
   z-index: 3;
   cursor: grabbing;
+  scale: 1.05;
+  border-color: var(--write);
+  box-shadow: 0 10px 24px #000a;
 }
 
 /* what can be added, or the chosen part */
@@ -500,6 +507,32 @@
   background: var(--write);
 }
 
+.hint {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+.hint button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 9px;
+  background: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hint button:disabled {
+  opacity: 0.5;
+}
+@media (pointer: coarse) {
+  .hint {
+    display: flex;
+  }
+}
+
 @container (max-width: 1180px) {
   .card .icon {
     display: none;
@@ -564,6 +597,11 @@
 }
 @container (min-width: 1011px) {
   .find .button {
+    display: none;
+  }
+}
+@container (min-width: 701px) {
+  .hint button {
     display: none;
   }
 }

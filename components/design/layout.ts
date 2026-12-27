@@ -48,12 +48,13 @@ export function measure(width: number, height: number, container: number): Board
 
 /** The middle of a card. */
 export function place(b: Board, part: PartId, moved: Partial<Record<PartId, Point>>): Point {
+  if (moved[part]) return moved[part];
   if (!b.wide) {
     const [column, row] = TALL[part];
     return [(0.25 + column * 0.5) * b.width, TALL_ROWS[row] * b.height];
   }
   const [column, row] = WIDE[part];
-  return moved[part] ?? [COLUMNS[column] * b.width, ROWS[row] * b.height];
+  return [COLUMNS[column] * b.width, ROWS[row] * b.height];
 }
 
 /** Keeps a card that is dragged on the board. */

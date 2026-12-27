@@ -60,6 +60,8 @@ export default function Town({ real }: { real: boolean }) {
   const play = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const buttons = useRef<HTMLDivElement>(null);
+  const info = useRef<HTMLDivElement>(null);
   const customers = useRef<HTMLSpanElement>(null);
   const you = useRef<HTMLSpanElement>(null);
   const labels = useRef<Partial<Record<PlaceId, HTMLButtonElement>>>({});
@@ -127,6 +129,7 @@ export default function Town({ real }: { real: boolean }) {
           const all = { places: labels.current as Record<PlaceId, HTMLElement>, customers: customers.current!, you: you.current! };
           const made = await createScene(box, canvas.current!, sim, "night", {
             labels: all,
+            over: [buttons.current!, info.current!],
             onPick(id) {
               sim.selected = id;
               scene.current?.lookAt(id);
@@ -203,7 +206,7 @@ export default function Town({ real }: { real: boolean }) {
             role="img"
             aria-label="A 3D miniature town where each building is a service. Parcels carry orders between them."
           />
-          <div className={styles.zoom}>
+          <div className={styles.zoom} ref={buttons}>
             <button className={styles.pause} onClick={() => pause(!paused)}>
               {paused ? "Play" : "Pause"}
             </button>
@@ -247,7 +250,7 @@ export default function Town({ real }: { real: boolean }) {
           </div>
         </div>
 
-        <div className={styles.info}>
+        <div className={styles.info} ref={info}>
           <h3>{view.name}</h3>
           <p>{view.about}</p>
           <div className={styles.facts}>

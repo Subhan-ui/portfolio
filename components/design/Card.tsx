@@ -56,6 +56,8 @@ type Props = {
   starting: boolean;
   selected: boolean;
   dragged: boolean;
+  /** Lies over the cards that it overlaps. */
+  raised: boolean;
   onPress: () => void;
   onPointerDown: PointerEventHandler<HTMLButtonElement>;
   onPointerMove: PointerEventHandler<HTMLButtonElement>;
@@ -65,7 +67,7 @@ type Props = {
 };
 
 /** One part on the board. A part that isn't there yet, but would help, shows as an outline. */
-export default function Card({ part, design, result, next, starting, selected, dragged, onPress, transform, ...pointer }: Props) {
+export default function Card({ part, design, result, next, starting, selected, dragged, raised, onPress, transform, ...pointer }: Props) {
   const there = has(design, part);
   if (!there && !has(next, part)) return null;
   const ghost = !there;
@@ -87,6 +89,7 @@ export default function Card({ part, design, result, next, starting, selected, d
     there && (broken || load > BUSY) ? styles.hot : "",
     starting ? styles.new : "",
     there && !has(next, part) ? styles.leaving : "",
+    raised ? styles.raised : "",
     dragged ? styles.dragged : "",
   ];
   return (
