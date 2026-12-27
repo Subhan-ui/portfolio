@@ -27,6 +27,7 @@ npm run dev:backend    # the site, plus a stand-in for Vercel Queues
 | The CV behind every "Download CV" | `public/Subhan-Shoukat-CV.pdf` |
 | Icons for skills and WhatsApp | `public/skills.svg`, one symbol for each |
 | The WhatsApp number, and the words that show a message comes from the site | `profile` in `lib/content.ts` |
+| What search engines and AI assistants read | `lib/search.ts`, and `description` in `lib/content.ts` |
 | The five product screens | `components/models/` |
 | System design playground | `lib/design/` (words, model, search), `components/design/` |
 | 3D town | `lib/town/` (words, simulation), `components/town/` (Three.js, controls) |
@@ -73,7 +74,9 @@ GitHub runs all of them for every pull request and on `main` (`.github/workflows
 2. For the real back end, make a free MongoDB database (Atlas, "Free" cluster) and allow access from any address, because
    Vercel's free plan has no fixed one.
 3. Add `MONGODB_URI` to the project's environment variables, with a database name at the end, such as `/portfolio`. Deploy again.
-4. Put the final address in `profile.site` in `lib/content.ts`.
+4. The site takes its address from Vercel, also after you add a domain of your own. Deploy again after adding one, then open
+   `/robots.txt`: its last line must show the new address. If it shows the old one, turn on "Enable access to System Environment
+   Variables" under Environment Variables, and deploy again.
 
 Vercel Queues is a beta feature. If it is ever unavailable, the page says so for that order and the browser version continues.
 
@@ -88,3 +91,19 @@ The old address, subhan-portfolio-1908.web.app, can forward to the new one. Put 
   }
 }
 ```
+
+## Get found
+
+The page describes Subhan in its title, its description and its structured data (schema.org `ProfilePage` and `Person`).
+`/sitemap.xml`, `/robots.txt` and `/llms.txt` are made from the same words. Every crawler may read the site. Google says it ignores
+`llms.txt`; it is there for other AI tools that look for it.
+
+Once the site is online:
+
+1. Forward the old address, as above, so that there is only one portfolio to find.
+2. Add the site at [Google Search Console](https://search.google.com/search-console). With a domain of your own, choose "Domain" and
+   follow its DNS step. With a vercel.app address, choose "URL prefix", then "HTML tag", put the tag's `content` value in
+   `GOOGLE_SITE_VERIFICATION` on Vercel and deploy again.
+3. There, send in `sitemap.xml`, then paste the home page into "URL inspection" and press "Request indexing".
+4. Import the site from Search Console into [Bing Webmaster Tools](https://www.bing.com/webmasters).
+5. Put the site's address on the LinkedIn and GitHub profiles, with the same name and role as here.

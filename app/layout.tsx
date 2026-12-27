@@ -14,22 +14,13 @@ export const metadata: Metadata = {
   title,
   description: profile.description,
   authors: [{ name: profile.name, url: profile.site }],
-  alternates: { canonical: "/" },
-  openGraph: { type: "profile", url: "/", title, description: profile.description },
+  openGraph: { type: "profile", siteName: profile.name, url: "/", title, description: profile.description },
+  // Needed only while the site has no domain of its own. See "Get found" in the README.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: SKY };
-
-const person = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: profile.name,
-  jobTitle: profile.role,
-  email: `mailto:${profile.email}`,
-  url: profile.site,
-  sameAs: [profile.linkedin, profile.github],
-};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -41,7 +32,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Toast />
         <SmoothScroll />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
       </body>
     </html>
   );

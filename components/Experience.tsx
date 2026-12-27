@@ -142,7 +142,7 @@ export default function Experience() {
         </div>
       </div>
       <p className={styles.education}>
-        <b>{education.degree}</b>, {education.rest}
+        <b>{education.degree}</b>, {education.school}, {education.when}
       </p>
     </section>
   );

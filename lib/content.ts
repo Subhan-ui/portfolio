@@ -19,8 +19,9 @@ export const profile = {
   cv: "/Subhan-Shoukat-CV.pdf",
   /** The address on Vercel, which sets this name while it builds the site. */
   site: `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "subhan-portfolio-1908.web.app"}`,
+  /** What Google may show under the title. It cuts off at about 155 characters. */
   description:
-    "Subhan Shoukat, full stack developer (Next.js, Node.js, AWS) with 3 years of experience across order management, live streaming, facial analysis, emissions tracking and AI tools.",
+    "Subhan Shoukat is a full stack developer in Pakistan with 3 years of experience in Next.js, Node.js and AWS. Open to remote work and to relocating.",
 };
 
 export const hero = {
@@ -163,7 +164,8 @@ export const jobs: Job[] = [
 
 export const education = {
   degree: "BS Software Engineering",
-  rest: "University of Agriculture, Faisalabad, 2020 – 2024",
+  school: "University of Agriculture, Faisalabad",
+  when: "2020 – 2024",
 };
 
 /** One row for each layer of a product. Every tool needs a drawing in public/skills.svg. */

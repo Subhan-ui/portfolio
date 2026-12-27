@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Contact from "@/components/Contact";
 import Design from "@/components/design/Design";
 import Experience from "@/components/Experience";
@@ -6,7 +7,14 @@ import Hero from "@/components/Hero";
 import Skills from "@/components/Skills";
 import Town from "@/components/town/Town";
 import Work from "@/components/Work";
+import { structuredData } from "@/lib/search";
 import { configured } from "@/server/config";
+
+/** Only for this page: a missing page must not claim to be the home page. */
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  robots: { "max-image-preview": "large" },
+};
 
 export default function Page() {
   return (
@@ -35,6 +43,7 @@ export default function Page() {
         <Skills />
         <Contact />
       </main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
     </>
   );
 }
