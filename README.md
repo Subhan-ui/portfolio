@@ -37,7 +37,12 @@ npm run dev:backend    # the site, plus a stand-in for Vercel Queues
 
 GSAP with ScrollTrigger ties the first screen to the scroll, and moves the parcel in Experience. Lenis smooths the mouse wheel only:
 touch, the keyboard and the scrollbar stay the browser's own. For visitors who ask their device for less motion, `lib/motion.ts` and
-the CSS leave all of it out, and the town is a still picture. Without WebGL the first screen shows `public/town-day.webp`.
+the CSS leave all of it out, and the town is a still picture.
+
+The first screen opens with a picture of the town, `public/town-wide.webp` or `public/town-narrow.webp`, so that the page is ready at
+once. The live town starts at the visitor's first scroll, tap or mouse move, and fades in over the picture. Without WebGL the picture
+stays, and without scripts it is `public/town-day.webp`. After a change to the town or to `start` in `components/Journey.tsx`, take new
+pictures of the live town: 2400 by 900 for wide, 930 by 1200 for narrow, with the highest roof at the top edge.
 
 ## The real back end
 

@@ -46,15 +46,26 @@ export type Scene = {
   dispose(): void;
 };
 
-/** Throws if the browser can't draw 3D. */
-export function createScene(
+/** Lets the page answer scrolling and taps between two pieces of work, once a piece has taken long enough to notice. */
+function breaks() {
+  let since = performance.now();
+  return async () => {
+    if (performance.now() - since < 6) return;
+    await new Promise((next) => setTimeout(next));
+    since = performance.now();
+  };
+}
+
+/** Builds the town in small steps, so that the page never freezes. Fails if the browser can't draw 3D. */
+export async function createScene(
   stage: HTMLElement,
   canvas: HTMLCanvasElement,
   sim: Simulation,
   look: Look,
   /** Without labels it is only a picture: nobody can turn it or press a building. */
   controls?: { labels: Labels; onPick: (id: PlaceId) => void },
-): Scene {
+): Promise<Scene> {
+  const breathe = breaks();
   const { labels, onPick } = controls ?? {};
   const c = colorsFor(look);
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -65,6 +76,7 @@ export function createScene(
   gl.shadowMap.type = THREE.PCFSoftShadowMap;
   gl.toneMapping = THREE.ACESFilmicToneMapping;
   const night = look === "night";
+  await breathe();
   gl.toneMappingExposure = night ? 1.3 : 1.02;
 
   const scene = new THREE.Scene();
@@ -94,6 +106,7 @@ export function createScene(
     scene.environmentIntensity = night ? 0.75 : 0.5;
     generator.dispose();
   }
+  await breathe();
   const sun = new THREE.DirectionalLight(night ? "#a9c2ff" : "#fff3dc", night ? 1.5 : 3.1);
   sun.position.set(-17, 30, 15);
   sun.castShadow = true;
@@ -123,6 +136,8 @@ export function createScene(
     put(box(5.4, 0.04, 4.6, 2.1), m.water, -10.6, 0, 8.4);
     put(box(5.8, 0.03, 5, 2.3), m.pad, -10.6, 0, 8.4);
   });
+
+  await breathe();
 
   /* Lights along each road run in the direction of the orders. */
   const arrows: { at: THREE.Vector3; from: PlaceId; to: PlaceId }[] = [];
@@ -177,6 +192,8 @@ export function createScene(
       }
     }),
   );
+
+  await breathe();
 
   /* ---------- buildings ---------- */
 
@@ -258,6 +275,7 @@ export function createScene(
     });
     target(group, id, 5.9, 4);
     buildings[id] = { group, wall, glass, lamp, kiosks };
+    await breathe();
   }
   for (const id of SOURCE_IDS) {
     const group = add(...SPOTS[id]);
@@ -270,6 +288,7 @@ export function createScene(
     shade(group, 3.6, 0.3);
     target(group, id, 3.4, 3.2);
     buildings[id] = { group, wall, glass, tint, kiosks: [] };
+    await breathe();
   }
 
   /* ---------- moving parts ---------- */
@@ -294,7 +313,8 @@ export function createScene(
   // The house stands back, so the person at the gate stays in view.
   const COATS = ["#ffd23f", "#2fc4b2", "#ff86c4", "#4fb4ff", "#93d64f"];
   const SKINS = ["#8d5a3b", "#f0c29c", "#c98d62", "#5f3d2a", "#e0ab82"];
-  const customers = HOMES_Z.map((z, i) => {
+  const customers: { body: THREE.Group; armsUp: THREE.Group; armsDown: THREE.Group }[] = [];
+  for (const [i, z] of HOMES_Z.entries()) {
     const group = add(HOMES_X, z);
     const { wall, glass } = wallAndGlass();
     glass.emissiveIntensity = 0.5;
@@ -334,8 +354,9 @@ export function createScene(
       for (const s of [-1, 1]) put(column(0.055, 0.06, 0.46, 8), coat, 0, 0.3, s * 0.36, -s * 0.28);
     });
     body.add(armsUp, armsDown);
-    return { body, armsUp, armsDown };
-  });
+    customers.push({ body, armsUp, armsDown });
+    await breathe();
+  }
 
   const makeVan = () => {
     const group = new THREE.Group();
@@ -353,6 +374,8 @@ export function createScene(
   const vans = sim.vans.map(makeVan);
   const ownVan = makeVan().group;
   const carried = { x: 0, z: 0, facing: 0, size: 0, van: 0 };
+
+  await breathe();
 
   // Each message leaves the mast as a ring.
   const rings = Array.from({ length: 4 }, () => {
@@ -714,7 +737,8 @@ export function createScene(
 
   /* ---------- time ---------- */
 
-  let risen = still ? 9 : 0;
+  // The first screen shows a picture of the finished town before this, so there the buildings already stand.
+  let risen = still || !controls ? 9 : 0;
   function rise(dt: number) {
     if (risen >= 9) return;
     risen += dt;
@@ -745,8 +769,20 @@ export function createScene(
   const resize = new ResizeObserver(fit);
   resize.observe(stage);
   fit();
+  // The graphics chip prepares the materials by itself while the page goes on.
+  await gl.compileAsync(scene, camera);
+  // The first drawing of a thing also sends its shape to the chip, so each one is drawn alone once, before anybody looks.
+  const things = scene.children.filter((o) => o.visible && !(o instanceof THREE.Light));
+  for (const o of things) o.visible = false;
+  for (const o of things) {
+    o.visible = true;
+    gl.render(scene, camera);
+    o.visible = false;
+    await breathe();
+  }
+  for (const o of things) o.visible = true;
 
-  return {
+  const town: Scene = {
     frame(dt) {
       rise(dt);
       const own = paint(dt);
@@ -765,7 +801,7 @@ export function createScene(
       shift = to.down;
     },
     top(of) {
-      this.pose({ ...of, down: 0 });
+      town.pose({ ...of, down: 0 });
       aim();
       const roofs = PLACE_IDS.map((id) => v3(SPOTS[id][0], LABEL_HEIGHT[id], SPOTS[id][1]));
       const seen = [...EDGE, ...roofs].map((p) => p.clone().project(camera)).filter((p) => Math.abs(p.x) < 1.1);
@@ -801,4 +837,5 @@ export function createScene(
       gl.dispose();
     },
   };
+  return town;
 }

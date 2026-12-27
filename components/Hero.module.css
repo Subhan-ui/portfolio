@@ -1,5 +1,7 @@
 .hero {
   position: relative;
+  /* How wide the opening picture is, so that its town is as large as the live one. It follows from fit() in scene.ts. */
+  --size: min(171.7vw, 266.7svh);
   background: var(--sky);
 }
 /* The town stays in place while the texts scroll over it, and leaves with the last one. */
@@ -29,7 +31,28 @@
 .ready canvas {
   opacity: 1;
 }
-/* The still picture, for browsers without 3D, stands below the words. */
+/* The picture that opens the page. Its top is the highest roof, right under the words, where the live town has it too. */
+.stage .still {
+  top: var(--top);
+  right: auto;
+  left: 50%;
+  width: var(--size);
+  max-width: none;
+  height: auto;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.picture .still {
+  opacity: 1;
+}
+/* It goes once the live town covers it. */
+.ready .still {
+  opacity: 1;
+  visibility: hidden;
+  transition: visibility 0s 0.6s;
+}
+/* Browsers without scripts get a picture that stands below the words by itself. */
 .stage img {
   top: 16%;
   height: 84%;
@@ -118,6 +141,9 @@
 }
 /* The opposite of WIDE in Journey.tsx. */
 @media (max-width: 759px), (max-aspect-ratio: 9999/10000) {
+  .hero {
+    --size: max(76.2svh, min(100vw, 155svh));
+  }
   .stop {
     align-items: end;
     padding-bottom: 14svh;
@@ -133,19 +159,17 @@
     height: 60svh;
   }
 }
+@media (max-width: 699px) {
+  .hero {
+    --size: max(76.2svh, min(118vw, 133.6svh));
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .open h1 > span > span {
     animation: none;
   }
   .stage {
-    position: static;
-  }
-  .stage canvas {
-    height: 100svh;
-  }
-  .stage img {
-    height: 84svh;
-    top: 16svh;
+    position: relative;
   }
   .stop {
     height: auto;

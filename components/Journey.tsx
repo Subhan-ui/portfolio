@@ -5,6 +5,8 @@ import { gsap, MOVES } from "@/lib/motion";
 import { CORNERS, HOME, orderAt } from "@/lib/town/journey";
 import { Simulation } from "@/lib/town/simulation";
 import styles from "./Hero.module.css";
+import townNarrow from "@/public/town-narrow.webp";
+import townWide from "@/public/town-wide.webp";
 import type { Pose, Scene } from "./town/scene";
 
 type Shot = Partial<Pose>;
@@ -29,6 +31,9 @@ const SHOTS: Record<"wide" | "narrow", { start: Pose; stops: [Shot, Shot, Shot] 
 };
 /** Also in Hero.module.css. */
 const WIDE = "(min-width: 760px) and (min-aspect-ratio: 1/1)";
+const shots = () => SHOTS[matchMedia(WIDE).matches ? "wide" : "narrow"];
+const keys = Object.keys as (pose: Pose) => (keyof Pose)[];
+const mix = (a: number, b: number, by: number) => a + (b - a) * by;
 /** When the camera and the order reach each stop, in screens scrolled. The texts are 1.1 screens apart (Hero.module.css). */
 const STOPS = [1.05, 2.15, 3.25];
 const TRIP: [corner: number, from: number, to: number][] = [
@@ -38,11 +43,17 @@ const TRIP: [corner: number, from: number, to: number][] = [
   [CORNERS, 2.3, 3.2],
 ];
 
-/** The live town behind the first screen. Scrolling carries one order through it. */
+/** A visitor who does any of these is here to stay. Until then the picture is enough. */
+const ARRIVALS = ["scroll", "wheel", "pointermove", "pointerdown", "touchstart", "keydown"] as const;
+
+/**
+ * The town behind the first screen. It opens as a picture, because building the live town takes a while. The visitor's
+ * first move starts the live one, and from then on scrolling carries one order through it.
+ */
 export default function Journey() {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [state, setState] = useState<"waiting" | "ready" | "none">("waiting");
+  const [state, setState] = useState<"waiting" | "picture" | "ready">("waiting");
 
   useEffect(() => {
     const box = stage.current!;
@@ -52,6 +63,8 @@ export default function Journey() {
     const trip = { corner: 0 };
     /** The town moves down by `by` to make room for the words, as long as `on` is 1. */
     const room = { by: 0, on: 1 };
+    /** The live town opens where the picture was taken, then the camera catches up with the page. */
+    const arrive = { by: 0 };
     const media = gsap.matchMedia();
     let scene: Scene | undefined;
     let frame = 0;
@@ -61,7 +74,12 @@ export default function Journey() {
     sim.setTraffic(1);
 
     const draw = (dt: number) => {
-      scene!.pose({ ...pose, down: pose.down + room.by * room.on });
+      const now = { ...pose, down: pose.down + room.by * room.on };
+      if (arrive.by < 1) {
+        const { start } = shots();
+        for (const key of keys(now)) now[key] = mix(start[key] + (key === "down" ? room.by : 0), now[key], arrive.by);
+      }
+      scene!.pose(now);
       const order = orderAt(trip.corner);
       scene!.carry(order);
       if (trip.corner > CORNERS - 0.02 !== home) {
@@ -71,11 +89,11 @@ export default function Journey() {
       scene!.frame(dt);
     };
 
+    const words = hero.querySelector<HTMLElement>("[data-words]")!.lastElementChild as HTMLElement;
     const makeRoom = () => {
-      if (!scene) return;
-      const words = hero.querySelector<HTMLElement>("[data-words]")!.lastElementChild as HTMLElement;
-      const bottom = (words.offsetTop + words.offsetHeight + 14) / box.clientHeight;
-      room.by = scene.top(SHOTS[matchMedia(WIDE).matches ? "wide" : "narrow"].start) - (1 - 2 * bottom);
+      const top = words.offsetTop + words.offsetHeight + 14;
+      box.style.setProperty("--top", `${top}px`);
+      if (scene) room.by = scene.top(shots().start) - (1 - (2 * top) / box.clientHeight);
     };
 
     media.add({ wide: WIDE, moves: MOVES }, ({ conditions }) => {
@@ -94,11 +112,11 @@ export default function Journey() {
       line.set({}, {}, STOPS[2] + 0.05);
     });
 
-    const still = !matchMedia(MOVES).matches;
-    const redraw = new ResizeObserver(() => {
-      makeRoom();
-      if (scene && still) draw(9);
-    });
+    const redraw = new ResizeObserver(makeRoom);
+    redraw.observe(box);
+    redraw.observe(words);
+    makeRoom();
+    setState("picture");
     let visible = true;
     const seen = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
     seen.observe(box);
@@ -107,12 +125,13 @@ export default function Journey() {
       try {
         const { createScene } = await import("./town/scene");
         if (closed) return;
-        scene = createScene(box, canvas.current!, sim, "day");
+        const made = await createScene(box, canvas.current!, sim, "day");
+        if (closed) return made.dispose();
+        scene = made;
         makeRoom();
-        draw(still ? 9 : 0);
+        draw(0);
         setState("ready");
-        redraw.observe(box);
-        if (still) return;
+        gsap.to(arrive, { by: 1, duration: 1, delay: 0.2, ease: "sine.inOut" });
         let last = performance.now();
         const loop = (now: number) => {
           frame = requestAnimationFrame(loop);
@@ -125,15 +144,24 @@ export default function Journey() {
         };
         frame = requestAnimationFrame(loop);
       } catch {
-        if (!closed) setState("none");
+        // Without 3D the picture stays.
       }
     };
-    // The words come first. Three.js is large, so it waits until the page is up.
-    const timer = setTimeout(load, 60);
+    const moved = new AbortController();
+    const start = () => {
+      moved.abort();
+      load();
+    };
+    // Whoever asked for less motion keeps the picture.
+    if (matchMedia(MOVES).matches) {
+      if (scrollY > 0) start();
+      else for (const type of ARRIVALS) addEventListener(type, start, { passive: true, signal: moved.signal });
+    }
 
     return () => {
       closed = true;
-      clearTimeout(timer);
+      moved.abort();
+      gsap.killTweensOf(arrive);
       cancelAnimationFrame(frame);
       seen.disconnect();
       redraw.disconnect();
@@ -144,12 +172,11 @@ export default function Journey() {
 
   return (
     <div className={`${styles.stage} ${styles[state]}`} ref={stage}>
-      {state === "none" ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src="/town-day.webp" alt="" width={1600} height={1000} />
-      ) : (
-        <canvas ref={canvas} aria-hidden="true" />
-      )}
+      <picture>
+        <source media={WIDE} srcSet={townWide.src} width={townWide.width} height={townWide.height} />
+        <img className={styles.still} src={townNarrow.src} alt="" width={townNarrow.width} height={townNarrow.height} />
+      </picture>
+      <canvas ref={canvas} aria-hidden="true" />
       <noscript>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/town-day.webp" alt="" width={1600} height={1000} />

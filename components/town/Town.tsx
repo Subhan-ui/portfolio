@@ -110,7 +110,7 @@ export default function Town({ real }: { real: boolean }) {
           const { createScene } = await import("./scene");
           if (closed) return;
           const all = { places: labels.current as Record<PlaceId, HTMLElement>, customers: customers.current!, you: you.current! };
-          scene.current = createScene(box, canvas.current!, sim, "night", {
+          const made = await createScene(box, canvas.current!, sim, "night", {
             labels: all,
             onPick(id) {
               sim.selected = id;
@@ -118,7 +118,9 @@ export default function Town({ real }: { real: boolean }) {
               setView(read(sim));
             },
           });
-          scene.current.frame(0);
+          if (closed) return made.dispose();
+          scene.current = made;
+          made.frame(0);
           setPicture("ready");
         } catch {
           if (!closed) setPicture("none");
