@@ -27,7 +27,7 @@ export const hero = {
   /** One line each. */
   title: ["I design and build systems,", "from screen to server."],
   lead: "I’m a full stack developer working with Next.js, Node.js and AWS. In 3 years, I’ve worked on order management, live streaming, facial analysis, emissions tracking and AI tools.",
-  open: "Open to remote work and to relocating.",
+  open: "Based in Pakistan. Open to remote work and to relocating.",
 };
 
 /** Read one after another while an order goes through the town. `picture` says what the town shows at that moment. */
@@ -55,6 +55,13 @@ export type Project = {
 };
 
 export const projects = {
+  inmind: {
+    name: "InMind",
+    about: "One dashboard for orders, stock, courier bookings and returns.",
+    part: "I designed the whole order and inventory architecture. I built inventory, Shopify sync, courier connections, the dashboard, and automatic order confirmation and courier booking.",
+    tech: "Next.js, Node.js, Express, MongoDB, Redis, AWS SQS, Shopify APIs",
+    link: { href: "https://inmind.work", label: "Visit InMind" },
+  },
   streamverse: {
     name: "StreamVerse",
     about: "A mobile app for streamers who broadcast to several platforms at once.",
@@ -66,13 +73,6 @@ export const projects = {
     about: "A mobile app that analyzes a photo of the user’s face and presents the results.",
     part: "I built the entire back end: logins, photo uploads, facial analysis and in-app purchases (IAP) through Apple and Google.",
     tech: "React Native, Node.js, Express",
-  },
-  inmind: {
-    name: "InMind",
-    about: "One dashboard for orders, stock, courier bookings and returns.",
-    part: "I designed the whole order and inventory architecture. I built inventory, Shopify sync, courier connections, the dashboard, and automatic order confirmation and courier booking.",
-    tech: "Next.js, Node.js, Express, MongoDB, Redis, AWS SQS, Shopify APIs",
-    link: { href: "https://inmind.work", label: "Visit InMind" },
   },
   khazra: {
     name: "Khazra.ai",
@@ -189,5 +189,5 @@ export const skills = [
 
 export const contact = {
   title: "Let’s build the system your business will depend on.",
-  text: "Half a million+ orders a month already run on architecture I designed. I’m open to full stack and back-end roles, remote or with relocation, and email is the best way to reach me.",
+  text: "Half a million+ orders a month already run on architecture I designed. I’m based in Pakistan and open to full stack and back-end roles, remote or with relocation. Email is the best way to reach me.",
 };

@@ -96,7 +96,7 @@ export default function Experience() {
   return (
     <section className="band" id="experience">
       <h2>Experience</h2>
-      <p className="intro">3 years, including internships. Press a step to read about it.</p>
+      <p className="intro">3 years so far. Press a step to read about it.</p>
       <div className={styles.career}>
         <div className={styles.steps} ref={steps} role="group" aria-label="Career steps">
           <i ref={parcel} className={styles.parcel} aria-hidden="true" />

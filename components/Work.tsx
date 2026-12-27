@@ -9,9 +9,9 @@ import Sheets from "./Sheets";
 import styles from "./Work.module.css";
 
 const MODELS: [id: keyof typeof projects, model: ReactNode][] = [
+  ["inmind", <InMind key="i" />],
   ["streamverse", <StreamVerse key="s" />],
   ["skinsync", <SkinSync key="k" />],
-  ["inmind", <InMind key="i" />],
   ["khazra", <Khazra key="h" />],
   ["loza", <Loza key="l" />],
 ];
