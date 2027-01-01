@@ -30,7 +30,7 @@ export const structuredData = {
       worksFor: { "@type": "Organization", name: jobs[0].company },
       alumniOf: { "@type": "CollegeOrUniversity", name: education.school },
       knowsAbout: skills.flatMap(({ tools }) => tools),
-      sameAs: [profile.linkedin, profile.github],
+      sameAs: [profile.linkedin, profile.github, profile.facebook],
     },
   ],
 };

@@ -16,12 +16,14 @@ export const profile = {
   },
   linkedin: "https://www.linkedin.com/in/subhan-shoukat-725aa0218",
   github: "https://github.com/Subhan-ui",
+  /** Only for search engines, which mix Subhan up with others of the same name. The page doesn't show it. */
+  facebook: "https://www.facebook.com/subhan.shoukat.7/",
   cv: "/Subhan-Shoukat-CV.pdf",
   /** The address on Vercel, which sets this name while it builds the site. */
   site: `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "subhan-portfolio-1908.web.app"}`,
   /** What Google may show under the title. It cuts off at about 155 characters. */
   description:
-    "Subhan Shoukat is a full stack developer in Pakistan with 3 years of experience in Next.js, Node.js and AWS. Open to remote work and to relocating.",
+    "Subhan Shoukat is a full stack developer in Pakistan who builds systems businesses depend on. 3 years with Next.js, Node.js and AWS. Open to remote work.",
 };
 
 export const hero = {
